@@ -6,6 +6,7 @@ import type { DeckChoice } from "./game/deck";
 import { SetupScreen } from "./screens/setup";
 import { GameScreen } from "./screens/game";
 import { ResultsScreen } from "./screens/results";
+import { AdminReviewScreen } from "./screens/admin_review";
 import { useAuth } from "./hooks/useAuth";
 import { generateRoomCode, createRoom, joinRoom } from "./online/room";
 
@@ -13,6 +14,12 @@ import { generateRoomCode, createRoom, joinRoom } from "./online/room";
 const OnlineGameContainer = React.lazy(() => import("./online/OnlineGameContainer"));
 
 export default function App() {
+  // Hidden admin card-review route. Rendered before anything else so it needs
+  // no game state; reachable only via ?review=1.
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("review") === "1") {
+    return <AdminReviewScreen />;
+  }
+
   const [state, dispatch] = useReducer(reducer, initialState);
 
   // Refresh the card overlay (disabled flags + edited content) in the
