@@ -12,10 +12,6 @@ const DECK_DETAILS: Record<string, { title: string; description: string }> = {
     title: "Cultura General",
     description: "Una mezcla divertida y variada de trivia para todos los gustos."
   },
-  asado: {
-    title: "Especial de Asado",
-    description: "Todo lo que tenés que saber sobre el asado argentino, rituales, cortes y más."
-  },
   decadas: {
     title: "Mazo de las Décadas",
     description: "Viajá en el tiempo con preguntas sobre música, hitos históricos y cultura pop."

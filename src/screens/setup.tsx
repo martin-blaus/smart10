@@ -26,7 +26,6 @@ const EMOJI_POOL = [
 const DATASET_LABELS: Record<DeckChoice, string> = {
   argentina: strings.datasetArgentina,
   general: strings.datasetGeneral,
-  asado: strings.datasetAsado,
   decadas: strings.datasetDecadas,
   all: strings.datasetAll,
 };

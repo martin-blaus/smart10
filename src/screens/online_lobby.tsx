@@ -19,7 +19,6 @@ const TARGET_OPTIONS = [10, 15, 20];
 const DECK_LABELS: Record<string, string> = {
   argentina: strings.datasetArgentina,
   general: strings.datasetGeneral,
-  asado: strings.datasetAsado,
   decadas: strings.datasetDecadas,
   all: strings.datasetAll,
 };

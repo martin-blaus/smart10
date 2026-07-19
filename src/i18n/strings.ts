@@ -16,7 +16,6 @@ export const strings = {
   setupDataset: "Temática",
   datasetArgentina: "Argentina",
   datasetGeneral: "Trivia",
-  datasetAsado: "Asado",
   datasetDecadas: "Décadas",
   datasetAll: "Todas",
   setupBlitz: "Modo Blitz",
