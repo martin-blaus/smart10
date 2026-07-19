@@ -56,7 +56,9 @@ interface Props {
 type Mode = "solo" | "multi" | "online";
 
 export function SetupScreen({ onStart, onStartOnline }: Props) {
+  const [step, setStep] = useState<"landing" | "configure">("landing");
   const [mode, setMode] = useState<Mode>("multi");
+  const [showDevPanel, setShowDevPanel] = useState(false);
   const [names, setNames] = useState<string[]>(["", ""]);
   const [tokens, setTokens] = useState<string[]>(["🦊", "🦉"]);
   const [targetScore, setTargetScore] = useState(15);
@@ -116,6 +118,11 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
       ? (names[0].trim().length > 0 && (onlineAction === "create" || roomCodeInput.trim().length === 4))
       : (mode === "solo" || names.length >= MIN_PLAYERS);
 
+  const pickMode = (m: Mode) => {
+    setMode(m);
+    setStep("configure");
+  };
+
   const handleStart = () => {
     if (mode === "online") {
       const pName = names[0].trim() || strings.setupPlayerPlaceholder(1);
@@ -157,22 +164,26 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
       </div>
 
       <div className="w-full max-w-sm">
-        <h2 className="eyebrow text-parchment-dim mb-2.5">
-          {strings.setupMode}
-        </h2>
-        <div className="flex gap-2">
-          {(["solo", "multi", "online"] as Mode[]).map((m) => (
-            <button
-              key={m}
-              onClick={() => setMode(m)}
-              aria-pressed={mode === m}
-              className={`flex-grow flex-shrink basis-[calc(33%-5px)] min-h-14 rounded-2xl font-display text-sm font-bold transition-transform active:scale-[0.97] ` +
-                (mode === m ? "btn-brass !px-0" : "panel text-parchment-dim")}
-            >
-              {m === "solo" ? strings.modeSolo : m === "multi" ? strings.modeMulti : strings.modeOnline}
-            </button>
-          ))}
-        </div>
+        {step === "landing" ? (
+          <div className="flex flex-col gap-3">
+            {(["solo", "multi", "online"] as Mode[]).map((m) => (
+              <button
+                key={m}
+                onClick={() => pickMode(m)}
+                className="btn-brass w-full min-h-16 text-lg font-display font-bold transition-transform active:scale-[0.97]"
+              >
+                {m === "solo" ? strings.modeSolo : m === "multi" ? strings.modeMulti : strings.modeOnline}
+              </button>
+            ))}
+          </div>
+        ) : (
+        <>
+        <button
+          onClick={() => setStep("landing")}
+          className="btn-quiet !min-h-9 !py-1.5 !px-3 text-xs mb-4 self-start"
+        >
+          ← Atrás
+        </button>
 
         {mode === "online" ? (
           <>
@@ -359,26 +370,39 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
             )}
           </>
         )}
-
-        {window.location.hostname === "localhost" && (
-          <div className="mt-8 pt-6 border-t border-brass/10 flex flex-col gap-2.5 items-center">
-            <span className="eyebrow text-brass text-xs">Administración Dev</span>
-            <button
-              onClick={handleSeed}
-              disabled={seedingState === "loading"}
-              className="btn-quiet text-xs font-semibold py-2 px-4 rounded-xl border border-brass/25 active:scale-95"
-            >
-              {seedingState === "loading"
-                ? strings.onlineSeeding
-                : seedingState === "success"
-                ? strings.onlineSeedSuccess
-                : seedingState === "error"
-                ? strings.onlineSeedError
-                : strings.onlineSeedDb}
-            </button>
-          </div>
+        </>
         )}
       </div>
+
+      {window.location.hostname === "localhost" && (
+        <div className="absolute bottom-3 left-3 z-10">
+          <button
+            onClick={() => setShowDevPanel((v) => !v)}
+            className="text-parchment-dim/40 hover:text-parchment-dim text-lg leading-none p-1"
+            aria-label="Panel de desarrollo"
+          >
+            ⚙
+          </button>
+          {showDevPanel && (
+            <div className="panel mt-2 p-3 flex flex-col gap-2 items-center border border-brass/20">
+              <span className="eyebrow text-brass text-xs">Administración Dev</span>
+              <button
+                onClick={handleSeed}
+                disabled={seedingState === "loading"}
+                className="btn-quiet text-xs font-semibold py-2 px-4 rounded-xl border border-brass/25 active:scale-95"
+              >
+                {seedingState === "loading"
+                  ? strings.onlineSeeding
+                  : seedingState === "success"
+                  ? strings.onlineSeedSuccess
+                  : seedingState === "error"
+                  ? strings.onlineSeedError
+                  : strings.onlineSeedDb}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
