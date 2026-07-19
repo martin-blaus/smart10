@@ -141,6 +141,6 @@ export default function App() {
     );
   }
 
-  return <GameScreen state={state} dispatch={dispatch} />;
+  return <GameScreen state={state} dispatch={dispatch} userId={uid} />;
 }
 
