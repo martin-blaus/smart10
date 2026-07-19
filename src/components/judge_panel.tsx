@@ -114,17 +114,17 @@ export function JudgePanel({ option, onVerdict }: Props) {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerCancel}
           style={{ touchAction: "none" }}
-          className={"panel p-4 text-center cursor-grab active:cursor-grabbing border " + border}
+          className={"panel p-4 text-center cursor-grab active:cursor-grabbing border max-h-[45vh] overflow-y-auto " + border}
         >
           <span className="eyebrow text-parchment-dim block mb-1">
             {strings.judgeAnswerWas}
           </span>
-          <p className="text-parchment-dim text-sm">{option.text}</p>
-          <p className="font-display text-2xl font-bold text-brass text-balance">
+          <p className="text-parchment-dim text-sm line-clamp-2">{option.text}</p>
+          <p className="font-display text-xl sm:text-2xl font-bold text-brass text-balance line-clamp-2">
             {option.answer}
           </p>
           {option.info && (
-            <p className="text-xs text-parchment-dim mt-0.5">{option.info}</p>
+            <p className="text-xs text-parchment-dim mt-0.5 line-clamp-1">{option.info}</p>
           )}
           <p className="text-parchment-dim text-sm mt-2">{strings.judgePrompt}</p>
         </div>

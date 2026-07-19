@@ -65,7 +65,7 @@ export function OptionPeg({
               <span className="grid place-items-center shrink-0 w-9 h-9 rounded-full font-display font-bold text-sm bg-gradient-to-b from-brass-hi to-[color:var(--color-brass-deep)] text-brass-ink">
                 {number}
               </span>
-              <span className="min-w-0 text-sm text-ink leading-tight line-clamp-3">
+              <span className="min-w-0 text-sm text-ink leading-tight line-clamp-2">
                 {option.text}
               </span>
             </div>
@@ -83,16 +83,16 @@ export function OptionPeg({
             </span>
           )}
           <span className="min-w-0">
-            <span className="block text-sm font-bold text-ink leading-tight line-clamp-3">
+            <span className="block text-sm font-bold text-ink leading-tight line-clamp-2">
               {option.text}
             </span>
             {isAnswerCardOption(option) && (
-              <span className="block text-[0.8rem] font-semibold text-brass-deep leading-tight">
+              <span className="block text-[0.8rem] font-semibold text-brass-deep leading-tight line-clamp-2">
                 {option.answer}
               </span>
             )}
             {option.info && (
-              <span className="block text-[0.7rem] text-ink-soft leading-tight">
+              <span className="block text-[0.7rem] text-ink-soft leading-tight line-clamp-2">
                 {option.info}
               </span>
             )}
@@ -110,7 +110,7 @@ export function OptionPeg({
           }
         >
           <span className={numberDisc}>{number}</span>
-          <span className="min-w-0 text-sm text-ink leading-tight line-clamp-3">
+          <span className="min-w-0 text-sm text-ink leading-tight line-clamp-2">
             {option.text}
           </span>
         </button>

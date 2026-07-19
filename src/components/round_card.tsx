@@ -66,7 +66,7 @@ export function RoundCard({
     <div className="dial px-6 py-8 sm:px-10">
       <div className="text-center mb-7">
         <span className="eyebrow text-brass-deep">{card.category}</span>
-        <Question className="font-display text-2xl sm:text-3xl font-semibold text-ink mt-1 leading-snug text-balance">
+        <Question className="font-display text-xl sm:text-2xl font-semibold text-ink mt-1 leading-snug text-balance line-clamp-3">
           {card.question}
         </Question>
       </div>
