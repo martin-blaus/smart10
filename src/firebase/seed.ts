@@ -71,6 +71,7 @@ export async function seedDatabase() {
           options: cleanedOptions,
           likesCount: 0,
           dislikesCount: 0,
+          disabled: false,
           creatorId: "system",
           createdAt: new Date().toISOString()
         }, { merge: true });

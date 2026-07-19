@@ -1,6 +1,7 @@
-import React, { useReducer, useRef, useState, Suspense } from "react";
+import React, { useReducer, useRef, useState, useEffect, Suspense } from "react";
 import { reducer, initialState } from "./game/logic";
 import { buildDeck } from "./game/deck";
+import { fetchCardOverlay } from "./firebase/card_overlay";
 import type { DeckChoice } from "./game/deck";
 import { SetupScreen } from "./screens/setup";
 import { GameScreen } from "./screens/game";
@@ -13,7 +14,13 @@ const OnlineGameContainer = React.lazy(() => import("./online/OnlineGameContaine
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, initialState);
-  
+
+  // Refresh the card overlay (disabled flags + edited content) in the
+  // background so it's ready for the next game. Failures are non-fatal.
+  useEffect(() => {
+    fetchCardOverlay().catch(() => {});
+  }, []);
+
   // Firebase Auth and Room states
   const { uid, loading: authLoading } = useAuth();
   const [onlineRoomCode, setOnlineRoomCode] = useState<string | null>(null);

@@ -1,5 +1,6 @@
 import { DATASETS, ALL_CARDS } from "../../data";
 import type { Card, DatasetKey } from "../../data";
+import { getOverlay } from "./card_store";
 
 export type Rng = () => number;
 export type DeckChoice = DatasetKey | "all";
@@ -21,15 +22,25 @@ export function buildDeck(
   rng: Rng = Math.random,
 ): string[] {
   const cards = deckChoice === "all" ? ALL_CARDS : DATASETS[deckChoice];
-  return shuffle(
-    cards.map((c) => c.id),
-    rng,
-  );
+  const overlay = getOverlay();
+  const ids = cards
+    .map((c) => c.id)
+    .filter((id) => overlay.get(id)?.disabled !== true);
+  return shuffle(ids, rng);
 }
 
 const ALL_CARDS_MAPPED = ALL_CARDS;
 const CARDS_BY_ID = new Map<string, Card>(ALL_CARDS_MAPPED.map((c) => [c.id, c]));
 
 export function getCard(id: string | null): Card | null {
-  return id ? (CARDS_BY_ID.get(id) ?? null) : null;
+  if (!id) return null;
+  const base = CARDS_BY_ID.get(id);
+  if (!base) return null;
+  const ov = getOverlay().get(id);
+  if (!ov || (ov.question === undefined && ov.options === undefined)) return base;
+  return {
+    ...base,
+    ...(ov.question !== undefined ? { question: ov.question } : {}),
+    ...(ov.options !== undefined ? { options: ov.options } : {}),
+  } as Card;
 }
