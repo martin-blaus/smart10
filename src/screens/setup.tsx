@@ -100,14 +100,18 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
   };
 
   const cycleToken = (i: number) => {
-    setTokens((prev) =>
-      prev.map((tok, j) => {
-        if (j !== i) return tok;
-        const idx = EMOJI_POOL.indexOf(tok);
-        const nextIdx = (idx + 1) % EMOJI_POOL.length;
-        return EMOJI_POOL[nextIdx];
-      }),
-    );
+    setTokens((prev) => {
+      const taken = new Set(prev.filter((_, j) => j !== i));
+      const start = EMOJI_POOL.indexOf(prev[i]);
+      // Advance to the next emoji not already claimed by another player.
+      for (let step = 1; step <= EMOJI_POOL.length; step++) {
+        const cand = EMOJI_POOL[(start + step) % EMOJI_POOL.length];
+        if (!taken.has(cand)) {
+          return prev.map((tok, j) => (j === i ? cand : tok));
+        }
+      }
+      return prev;
+    });
   };
 
   const trimmed = names.map(
@@ -233,6 +237,7 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
                   placeholder="CODE"
                   maxLength={4}
                   autoComplete="off"
+                  autoFocus
                   className="field w-full text-center font-mono text-xl tracking-widest"
                 />
               </div>
