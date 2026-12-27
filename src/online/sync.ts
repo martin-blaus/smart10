@@ -55,6 +55,10 @@ export function useOnlineGame(roomCode: string, userId: string) {
           return isHost;
         }
 
+        // Any device may move past a finished turn, so a dropped player can't
+        // leave the room stuck on a result. Stale ones are ignored by turn.
+        if (action.type === "CONTINUE") return true;
+
         if (!gameState) return false;
 
         // If it's a game-play action (TAP_OPTION, PASS, TIME_OUT), it must be the current player's turn
@@ -104,7 +108,9 @@ export function useOnlineGame(roomCode: string, userId: string) {
           return;
         }
 
-        const nextState = reducer(normalizeGameState(currentVal.state), action);
+        const prevState = normalizeGameState(currentVal.state);
+        const nextState = reducer(prevState, action);
+        if (nextState === prevState) return; // rejected: nothing to write
         return {
           state: nextState,
           version: (currentVal.version || 0) + 1,

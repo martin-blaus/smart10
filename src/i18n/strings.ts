@@ -41,6 +41,7 @@ export const strings = {
   points: "pts",
   correctSo: "¡Correcto!",
   wrongSo: "¡Fallaste!",
+  timeUp: "¡Se acabó el tiempo!",
 
   // Self-judged (answer) cards
   judgePrompt: "¿La acertó?",

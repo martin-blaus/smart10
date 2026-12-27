@@ -11,6 +11,8 @@ interface Props {
   questionAs?: "h1" | "p";
   onTap?: (optionIndex: number) => void;
   justRevealedIndex?: number | null;
+  // The option picked but not settled yet; its answer stays hidden.
+  pendingIndex?: number | null;
   // Answer-card verdicts (option index → judged correct), used to color pegs.
   verdicts?: Record<number, boolean>;
 }
@@ -38,6 +40,7 @@ export function RoundCard({
   questionAs = "h1",
   onTap,
   justRevealedIndex,
+  pendingIndex,
   verdicts,
 }: Props) {
   const left = card.options.slice(0, 5);
@@ -57,6 +60,7 @@ export function RoundCard({
         arc={arcOffset(row, side)}
         onTap={() => onTap?.(index)}
         justRevealed={!revealAll && justRevealedIndex === index}
+        concealed={!revealAll && pendingIndex === index}
         verdict={verdicts?.[index]}
       />
     );

@@ -9,6 +9,9 @@ interface Props {
   arc: number; // horizontal nudge (px) to follow the dial's oval curve
   onTap: () => void;
   justRevealed?: boolean;
+  // Picked but not settled: keep the hidden half (answer/label and info) off the
+  // dial, or it would give the answer away while the player is still choosing.
+  concealed?: boolean;
   // Answer- and choice-card options only: the outcome once delivered.
   // `undefined` means not yet resolved (or never tapped) → reveals neutrally.
   verdict?: boolean;
@@ -26,6 +29,7 @@ export function OptionPeg({
   arc,
   onTap,
   justRevealed,
+  concealed,
   verdict,
 }: Props) {
   const shell =
@@ -84,12 +88,12 @@ export function OptionPeg({
             <span className="block text-sm font-bold text-ink leading-tight line-clamp-2">
               {option.text}
             </span>
-            {revealedValue !== null && (
+            {!concealed && revealedValue !== null && (
               <span className="block text-[0.8rem] font-semibold text-brass-deep leading-tight line-clamp-2">
                 {revealedValue}
               </span>
             )}
-            {option.info && (
+            {!concealed && option.info && (
               <span className="block text-[0.7rem] text-ink-soft leading-tight line-clamp-2">
                 {option.info}
               </span>

@@ -1,11 +1,11 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Action, GameState } from "../types";
 import { getCard } from "../game/deck";
 import {
   isAnswerCardOption,
   isChoiceCard,
   isChoiceCardOption,
-  scoresOnTap,
+  isAnswerCard,
 } from "../../data";
 import { strings } from "../i18n/strings";
 import { RoundCard } from "../components/round_card";
@@ -18,6 +18,8 @@ import { ConfirmDialog } from "../components/confirm_dialog";
 import { sounds } from "../sounds";
 import { MuteButton } from "../components/mute_button";
 import { useWakeLock } from "../hooks/useWakeLock";
+import { useTurnFlow } from "../hooks/useTurnFlow";
+import { BLITZ_SECONDS, useBlitzClock } from "../hooks/useBlitzClock";
 import { CardVoting } from "../components/card_voting";
 
 interface Props {
@@ -32,8 +34,6 @@ interface Props {
   isHost?: boolean;
 }
 
-type LastResult = "correct" | "wrong" | null;
-
 export function GameScreen({
   state,
   dispatch,
@@ -45,16 +45,15 @@ export function GameScreen({
   // In pass-and-play everyone shares the device, so anyone can act. Online,
   // input is restricted to the client whose turn it is.
   const canInteract = !online || isMyTurn;
-  useWakeLock(state.phase === "playing" || state.phase === "roundEnd");
+  useWakeLock(state.phase !== "gameOver");
   const card = getCard(state.currentCardId);
-  const [handoffPlayer, setHandoffPlayer] = useState<number | null>(null);
-  const [lastResult, setLastResult] = useState<LastResult>(null);
   const [confirmingPass, setConfirmingPass] = useState(false);
-
-  const [justRevealedIndex, setJustRevealedIndex] = useState<number | null>(null);
-  const tapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const handoffTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const tapOccurredRef = useRef<boolean>(false);
+  const bankTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const judged = card !== null && isAnswerCard(card);
+  const { overlay, skip } = useTurnFlow(state, dispatch, {
+    acting: canInteract,
+    outcomeKnown: judged,
+  });
 
   // Flying score dots state
   interface FlyingDot {
@@ -98,11 +97,9 @@ export function GameScreen({
     setFlyingDots((prev) => [...prev, ...newDots]);
   };
 
-  // Clean up timeouts on unmount
   useEffect(() => {
     return () => {
-      if (tapTimeoutRef.current) clearTimeout(tapTimeoutRef.current);
-      if (handoffTimeoutRef.current) clearTimeout(handoffTimeoutRef.current);
+      if (bankTimeoutRef.current) clearTimeout(bankTimeoutRef.current);
     };
   }, []);
 
@@ -112,104 +109,19 @@ export function GameScreen({
     }
   }, [state.phase]);
 
-  // Blitz mode timer hooks
-  const [timeLeft, setTimeLeft] = useState(15);
-
-  const handleTimeout = useCallback(() => {
-    sounds.wrong();
-    dispatch({ type: "TIME_OUT" });
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (
-      state.blitz &&
+  // The clock covers the player's thinking time, including the label pick on a
+  // choice card. On an answer card the pick ends it: the table is judging.
+  const timeLeft = useBlitzClock(
+    state.turn,
+    state.blitz &&
       state.phase === "playing" &&
-      handoffPlayer === null &&
+      canInteract &&
+      overlay === null &&
       !confirmingPass &&
       !animatingBanking &&
-      justRevealedIndex === null &&
-      state.pendingOptionIndex === null
-    ) {
-      setTimeLeft(15);
-    }
-  }, [
-    state.currentPlayerIndex,
-    state.currentCardId,
-    handoffPlayer,
-    confirmingPass,
-    animatingBanking,
-    justRevealedIndex,
-    state.pendingOptionIndex,
-    state.blitz,
-    state.phase,
-  ]);
-
-  useEffect(() => {
-    if (!state.blitz || state.phase !== "playing") return;
-    if (!canInteract) return;
-    if (handoffPlayer !== null || confirmingPass || animatingBanking || justRevealedIndex !== null) return;
-    if (state.pendingOptionIndex !== null) return;
-
-    const interval = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          handleTimeout();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [
-    state.blitz,
-    state.phase,
-    handoffPlayer,
-    confirmingPass,
-    animatingBanking,
-    justRevealedIndex,
-    state.pendingOptionIndex,
-    state.currentPlayerIndex,
-    canInteract,
-    handleTimeout,
-  ]);
-
-  // Whenever the active player changes during play, block the screen so the
-  // device can be handed over without the next player seeing the reveal. In
-  // solo mode there is no one to hand off to, so skip it.
-  useEffect(() => {
-    if (handoffTimeoutRef.current) clearTimeout(handoffTimeoutRef.current);
-
-    if (state.phase === "playing" && state.players.length > 1) {
-      const targetPlayerIndex = state.currentPlayerIndex;
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      if (tapOccurredRef.current) {
-        tapOccurredRef.current = false;
-        if (reducedMotion) {
-          setHandoffPlayer(targetPlayerIndex);
-          setJustRevealedIndex(null);
-        } else {
-          handoffTimeoutRef.current = setTimeout(() => {
-            setHandoffPlayer(targetPlayerIndex);
-            setJustRevealedIndex(null); // Clear suspense flag when the flash covers
-          }, 650);
-        }
-      } else {
-        setHandoffPlayer(targetPlayerIndex);
-        setJustRevealedIndex(null);
-      }
-    } else {
-      setHandoffPlayer(null);
-      setJustRevealedIndex(null);
-    }
-  }, [
-    state.phase,
-    state.currentPlayerIndex,
-    state.currentCardId,
-    state.players.length,
-  ]);
+      !(judged && state.pendingOptionIndex !== null),
+    () => dispatch({ type: "TIME_OUT", turn: state.turn }),
+  );
 
   if (!card) return null;
 
@@ -224,82 +136,26 @@ export function GameScreen({
   const choosingChoiceOption =
     pendingOption && isChoiceCardOption(pendingOption) ? pendingOption : null;
 
+  // Between turns, or while points fly to the board, nobody can act.
+  const locked =
+    state.phase !== "playing" ||
+    overlay !== null ||
+    animatingBanking ||
+    state.pendingOptionIndex !== null ||
+    !canInteract;
+
   const handleTap = (optionIndex: number) => {
-    if (animatingBanking) return;
-    if (!canInteract) return;
+    if (locked) return;
     sounds.tap();
-    setJustRevealedIndex(optionIndex);
-
-    // Deferred cards just reveal here; the scoring, result flash and handoff
-    // all happen when the follow-up panel resolves.
-    if (!scoresOnTap(card)) {
-      dispatch({ type: "TAP_OPTION", optionIndex });
-      return;
-    }
-
-    tapOccurredRef.current = true;
-
-    const correct = card.options[optionIndex]?.correct;
-    setLastResult(correct ? "correct" : "wrong");
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (tapTimeoutRef.current) clearTimeout(tapTimeoutRef.current);
-
-    if (reducedMotion) {
-      if (correct) {
-        sounds.correct();
-      } else {
-        sounds.wrong();
-      }
-      dispatch({ type: "TAP_OPTION", optionIndex });
-    } else {
-      // Play correct/wrong sound at the end of the suspense flip (400ms)
-      tapTimeoutRef.current = setTimeout(() => {
-        if (correct) {
-          sounds.correct();
-        } else {
-          sounds.wrong();
-        }
-      }, 400);
-
-      dispatch({ type: "TAP_OPTION", optionIndex });
-    }
+    dispatch({ type: "TAP_OPTION", turn: state.turn, optionIndex });
   };
-
-  // Settle a deferred reveal. Mirrors a boolean tap's aftermath: flash the
-  // result and hand off to the next player on the resulting turn. The caller
-  // knows the outcome because the panel it came from does.
-  const settleReveal = (correct: boolean, action: Action) => {
-    if (!canInteract) return;
-    setJustRevealedIndex(null);
-    setLastResult(correct ? "correct" : "wrong");
-    tapOccurredRef.current = true;
-    if (correct) {
-      sounds.correct();
-    } else {
-      sounds.wrong();
-    }
-    dispatch(action);
-  };
-
-  // The table's decision on a spoken answer.
-  const handleVerdict = (correct: boolean) =>
-    settleReveal(correct, { type: "JUDGE_ANSWER", correct });
-
-  // The player's label pick on a choice card — auto-validated, so the outcome
-  // is known here rather than announced by the table.
-  const handleChoose = (label: string) =>
-    settleReveal(choosingChoiceOption?.label === label, { type: "CHOOSE_LABEL", label });
 
   const doPass = () => {
-    sounds.bank();
-    setLastResult(null);
-    dispatch({ type: "PASS" });
+    dispatch({ type: "PASS", turn: state.turn });
   };
 
   const handlePass = () => {
-    if (!canInteract) return;
+    if (locked) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (current.pendingPoints === 0) {
@@ -316,7 +172,7 @@ export function GameScreen({
     sounds.bankPointFly(current.pendingPoints);
     animateFlyingDots("pass-btn", "scoreboard-panel", current.pendingPoints);
 
-    setTimeout(() => {
+    bankTimeoutRef.current = setTimeout(() => {
       doPass();
       setFlyingDots([]);
       setAnimatingBanking(false);
@@ -329,7 +185,6 @@ export function GameScreen({
     const activeBankers = state.players.filter((p) => p.roundStatus !== "failed" && p.pendingPoints > 0);
 
     if (reducedMotion || activeBankers.length === 0) {
-      setLastResult(null);
       dispatch({ type: "NEXT_ROUND" });
       return;
     }
@@ -345,8 +200,7 @@ export function GameScreen({
       }
     });
 
-    setTimeout(() => {
-      setLastResult(null);
+    bankTimeoutRef.current = setTimeout(() => {
       dispatch({ type: "NEXT_ROUND" });
       setFlyingDots([]);
       setAnimatingBanking(false);
@@ -450,7 +304,7 @@ export function GameScreen({
 
   return (
     <div className="min-h-screen px-4 py-4 max-w-2xl mx-auto flex flex-col gap-3">
-      {state.blitz && state.phase === "playing" && (
+      {state.blitz && (
         <div className="w-full flex flex-col gap-1.5 px-1 mb-1">
           <div className="flex justify-between items-center text-xs eyebrow text-parchment-dim">
             <span>Tiempo restante</span>
@@ -470,8 +324,8 @@ export function GameScreen({
                 (timeLeft <= 5 ? "bg-wrong animate-pulse" : "bg-brass")
               }
               style={{
-                width: `${(timeLeft / 15) * 100}%`,
-                transitionProperty: timeLeft === 15 ? "none" : "width",
+                width: `${(timeLeft / BLITZ_SECONDS) * 100}%`,
+                transitionProperty: timeLeft === BLITZ_SECONDS ? "none" : "width",
               }}
             />
           </div>
@@ -493,14 +347,12 @@ export function GameScreen({
       <RoundCard
         card={card}
         revealed={state.revealedOptions}
-        disabled={
-          handoffPlayer !== null ||
-          animatingBanking ||
-          state.pendingOptionIndex !== null ||
-          !canInteract
-        }
+        disabled={locked}
         onTap={handleTap}
-        justRevealedIndex={justRevealedIndex}
+        justRevealedIndex={
+          state.phase === "resolving" && !judged ? state.lastTurn?.optionIndex : null
+        }
+        pendingIndex={state.pendingOptionIndex}
         verdicts={state.optionVerdicts}
       />
 
@@ -514,7 +366,7 @@ export function GameScreen({
         <button
           id="pass-btn"
           onClick={handlePass}
-          disabled={animatingBanking || state.pendingOptionIndex !== null}
+          disabled={locked}
           className="btn-token text-lg mt-1"
         >
           {strings.pass}
@@ -559,28 +411,25 @@ export function GameScreen({
       )}
 
       {judgingAnswerOption !== null && canInteract && (
-        <JudgePanel option={judgingAnswerOption} onVerdict={handleVerdict} />
+        <JudgePanel
+          option={judgingAnswerOption}
+          onVerdict={(correct) =>
+            dispatch({ type: "JUDGE_ANSWER", turn: state.turn, correct })
+          }
+        />
       )}
 
       {choosingChoiceOption !== null && isChoiceCard(card) && canInteract && (
         <ChoicePanel
           option={choosingChoiceOption}
           labels={card.labels}
-          onChoose={handleChoose}
+          onChoose={(label) =>
+            dispatch({ type: "CHOOSE_LABEL", turn: state.turn, label })
+          }
         />
       )}
 
-      {handoffPlayer !== null && (
-        <TurnTransition
-          playerName={state.players[handoffPlayer].name}
-          playerToken={state.players[handoffPlayer].token}
-          lastResult={lastResult}
-          onDone={() => {
-            setLastResult(null);
-            setHandoffPlayer(null);
-          }}
-        />
-      )}
+      {overlay && <TurnTransition {...overlay} onSkip={skip} />}
     </div>
   );
 }

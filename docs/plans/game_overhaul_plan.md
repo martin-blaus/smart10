@@ -20,7 +20,7 @@ The theme, the pure reducer and the card format are good. Keep them. The problem
 
 All 622 tests pass with these bugs present. 45 test definitions cover game logic; most of the rest check card data. No test covers a screen or online play.
 
-## Phase 0: Safety net (S)
+## Phase 0: Safety net (S) — done
 
 | Problem | Where | Fix |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ All 622 tests pass with these bugs present. 45 test definitions cover game logic
 | Lint fails with 28 errors | several | Fix, then run lint, test and build in CI |
 | No error boundary: any render error blanks the app [R] | `src/main.tsx` | Add one with a "Volver al inicio" button |
 
-## Phase 1: Fair turns (M)
+## Phase 1: Fair turns (M) — done
 
 ### One root cause, several bugs
 

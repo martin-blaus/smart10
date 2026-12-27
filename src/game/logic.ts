@@ -1,4 +1,4 @@
-import type { Action, GameState, Player, PlayerStats } from "../types";
+import type { Action, GameState, Player, PlayerStats, TurnOutcome } from "../types";
 import { getCard } from "./deck";
 import { isAnswerCard, isChoiceCard, scoresOnTap } from "../../data";
 
@@ -14,6 +14,8 @@ export const initialState: GameState = {
   pendingOptionIndex: null,
   optionVerdicts: {},
   targetScore: 15,
+  turn: 0,
+  lastTurn: null,
   winnerIndexes: [],
   blitz: false,
 };
@@ -43,6 +45,9 @@ export function normalizeGameState(raw: Partial<GameState>): GameState {
     winnerIndexes: raw.winnerIndexes ?? [],
     pendingOptionIndex: raw.pendingOptionIndex ?? null,
     currentCardId: raw.currentCardId ?? null,
+    lastTurn: raw.lastTurn
+      ? { ...raw.lastTurn, optionIndex: raw.lastTurn.optionIndex ?? null }
+      : null,
   };
 }
 
@@ -116,22 +121,12 @@ function endRound(state: GameState): GameState {
   return { ...state, players, phase: "roundEnd" };
 }
 
-// After a turn, either advance to the next active player or, if the round is
-// over (nobody active, or the whole card is uncovered), close the round.
-function advanceOrEnd(state: GameState): GameState {
-  if (state.players.every((p) => p.roundStatus !== "active")) {
-    return endRound(state);
-  }
-  if (allOptionsRevealed(state)) {
-    return endRound(state);
-  }
-  return {
-    ...state,
-    currentPlayerIndex: nextActiveIndex(
-      state.players,
-      state.currentPlayerIndex,
-    ),
-  };
+// Who plays once the current turn is over, or null if the round ends instead
+// (nobody active, or the whole card is uncovered).
+export function nextPlayerIndex(state: GameState): number | null {
+  if (allOptionsRevealed(state)) return null;
+  const next = nextActiveIndex(state.players, state.currentPlayerIndex);
+  return next === -1 ? null : next;
 }
 
 function dealCard(state: GameState, startIndex: number): GameState {
@@ -160,63 +155,78 @@ function dealCard(state: GameState, startIndex: number): GameState {
     revealedOptions: [],
     pendingOptionIndex: null,
     optionVerdicts: {},
+    turn: state.turn + 1,
+    lastTurn: null,
   };
 }
 
-// Apply the Smart10 consequence of a right/wrong answer to the current player,
-// then advance the turn or close the round. Shared by boolean taps, the
-// self-judged verdict on answer cards, and TIME_OUT. `cause` distinguishes a
-// timeout from a genuine wrong answer for stat-keeping purposes only.
-function applyVerdict(
+// Score a finished turn and hold in "resolving" so every client can show the
+// outcome before CONTINUE moves on.
+function resolveTurn(
   state: GameState,
-  correct: boolean,
-  cause: "answer" | "timeout" = "answer",
+  outcome: TurnOutcome,
+  optionIndex: number | null,
 ): GameState {
-  const players = state.players.map((p, i) => {
-    if (i !== state.currentPlayerIndex) return p;
-    if (correct) {
-      const currentStreak = p.stats.currentStreak + 1;
-      return {
-        ...p,
-        pendingPoints: p.pendingPoints + 1,
-        stats: {
-          ...p.stats,
-          correct: p.stats.correct + 1,
-          currentStreak,
-          bestStreak: Math.max(p.stats.bestStreak, currentStreak),
-        },
-      };
-    }
-    return {
-      ...p,
-      pendingPoints: 0,
-      roundStatus: "failed" as const,
-      stats: {
-        ...p.stats,
-        wrong: p.stats.wrong + (cause === "answer" ? 1 : 0),
-        timeouts: p.stats.timeouts + (cause === "timeout" ? 1 : 0),
-        currentStreak: 0,
-      },
-    };
-  });
-  return advanceOrEnd({ ...state, players });
+  return {
+    ...state,
+    players: state.players.map((p, i) =>
+      i === state.currentPlayerIndex ? applyOutcome(p, outcome) : p,
+    ),
+    phase: "resolving",
+    pendingOptionIndex: null,
+    lastTurn: { playerIndex: state.currentPlayerIndex, optionIndex, outcome },
+  };
 }
 
-// Settle the pending reveal: record the verdict against its option, clear the
-// pending slot, then apply the usual scoring consequence. Shared by the two
-// deferred resolutions (the table's verdict, the player's label pick).
-function settleReveal(state: GameState, correct: boolean): GameState {
-  return applyVerdict(
+function applyOutcome(p: Player, outcome: TurnOutcome): Player {
+  if (outcome === "planted") return bank(p, true);
+  if (outcome === "correct") {
+    const currentStreak = p.stats.currentStreak + 1;
+    return {
+      ...p,
+      pendingPoints: p.pendingPoints + 1,
+      stats: {
+        ...p.stats,
+        correct: p.stats.correct + 1,
+        currentStreak,
+        bestStreak: Math.max(p.stats.bestStreak, currentStreak),
+      },
+    };
+  }
+  // Running out of time costs the same as a wrong answer; only stats differ.
+  return {
+    ...p,
+    pendingPoints: 0,
+    roundStatus: "failed",
+    stats: {
+      ...p.stats,
+      wrong: p.stats.wrong + (outcome === "wrong" ? 1 : 0),
+      timeouts: p.stats.timeouts + (outcome === "timeout" ? 1 : 0),
+      currentStreak: 0,
+    },
+  };
+}
+
+// Settle the pending reveal: record the verdict against its option, then
+// resolve the turn. Shared by the table's verdict, the label pick, and running
+// out of time mid-pick.
+function settleReveal(
+  state: GameState,
+  optionIndex: number,
+  outcome: "correct" | "wrong" | "timeout",
+): GameState {
+  return resolveTurn(
     {
       ...state,
-      pendingOptionIndex: null,
-      optionVerdicts: { ...state.optionVerdicts, [state.pendingOptionIndex!]: correct },
+      optionVerdicts: { ...state.optionVerdicts, [optionIndex]: outcome === "correct" },
     },
-    correct,
+    outcome,
+    optionIndex,
   );
 }
 
 export function reducer(state: GameState, action: Action): GameState {
+  if ("turn" in action && action.turn !== state.turn) return state;
   switch (action.type) {
     case "START_GAME": {
       const players = action.players.map((p) => makePlayer(p.name, p.token));
@@ -254,7 +264,11 @@ export function reducer(state: GameState, action: Action): GameState {
 
       // Boolean cards auto-validate on the tap. (card is narrowed to
       // BooleanCard here, so the option carries a `correct` flag.)
-      return applyVerdict(revealed, card.options[action.optionIndex].correct);
+      return resolveTurn(
+        revealed,
+        card.options[action.optionIndex].correct ? "correct" : "wrong",
+        action.optionIndex,
+      );
     }
 
     case "JUDGE_ANSWER": {
@@ -262,7 +276,11 @@ export function reducer(state: GameState, action: Action): GameState {
       if (state.pendingOptionIndex === null) return state;
       const card = getCard(state.currentCardId);
       if (!card || !isAnswerCard(card)) return state;
-      return settleReveal(state, action.correct);
+      return settleReveal(
+        state,
+        state.pendingOptionIndex,
+        action.correct ? "correct" : "wrong",
+      );
     }
 
     case "CHOOSE_LABEL": {
@@ -272,7 +290,11 @@ export function reducer(state: GameState, action: Action): GameState {
       if (!card || !isChoiceCard(card)) return state;
       const option = card.options[state.pendingOptionIndex];
       if (!option) return state;
-      return settleReveal(state, option.label === action.label);
+      return settleReveal(
+        state,
+        state.pendingOptionIndex,
+        option.label === action.label ? "correct" : "wrong",
+      );
     }
 
     case "PASS": {
@@ -280,19 +302,30 @@ export function reducer(state: GameState, action: Action): GameState {
       if (state.pendingOptionIndex !== null) return state;
       const current = state.players[state.currentPlayerIndex];
       if (current.roundStatus !== "active") return state;
-      const players = state.players.map((p, i) =>
-        i === state.currentPlayerIndex ? bank(p, true) : p,
-      );
-      return advanceOrEnd({ ...state, players });
+      return resolveTurn(state, "planted", null);
     }
 
     case "TIME_OUT": {
       if (state.phase !== "playing") return state;
-      if (state.pendingOptionIndex !== null) return state;
-      const current = state.players[state.currentPlayerIndex];
-      if (current.roundStatus !== "active") return state;
-      // Running out of time is the same consequence as a wrong answer.
-      return applyVerdict(state, false, "timeout");
+      const pending = state.pendingOptionIndex;
+      if (pending === null) return resolveTurn(state, "timeout", null);
+      // A choice pick is still the player's thinking time, so the clock applies.
+      // On an answer card the answer is already out and the table is judging.
+      const card = getCard(state.currentCardId);
+      if (!card || !isChoiceCard(card)) return state;
+      return settleReveal(state, pending, "timeout");
+    }
+
+    case "CONTINUE": {
+      if (state.phase !== "resolving") return state;
+      const next = nextPlayerIndex(state);
+      if (next === null) return endRound(state);
+      return {
+        ...state,
+        phase: "playing",
+        currentPlayerIndex: next,
+        turn: state.turn + 1,
+      };
     }
 
     case "NEXT_ROUND": {

@@ -78,7 +78,7 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
       setNames((prev) => [...prev, ""]);
       setTokens((prev) => [
         ...prev,
-        EMOJI_POOL[prev.length % EMOJI_POOL.length],
+        EMOJI_POOL.find((e) => !prev.includes(e)) ?? EMOJI_POOL[0],
       ]);
     }
   };

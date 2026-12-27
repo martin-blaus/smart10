@@ -61,12 +61,12 @@ export function Scoreboard({ players, currentPlayerIndex, targetScore }: Props) 
               const { row, col } = getGridCoords(s);
               const activePlayersInSlot = players
                 .map((p, idx) => ({ p, idx }))
-                .filter(({ p }) => p.score === s);
+                .filter(({ p }) => Math.min(p.score, targetScore) === s);
 
               const isGhostInSlot =
                 currentPlayer &&
                 currentPlayer.pendingPoints > 0 &&
-                currentPlayer.score + currentPlayer.pendingPoints === s;
+                Math.min(currentPlayer.score + currentPlayer.pendingPoints, targetScore) === s;
 
               const hasPlayers = activePlayersInSlot.length > 0 || isGhostInSlot;
 

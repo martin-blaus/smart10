@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { reducer, initialState, emptyStats } from "./logic";
+import { reducer, initialState, emptyStats, normalizeGameState } from "./logic";
 import { shuffle } from "./deck";
-import type { GameState, Player, RoundStatus } from "../types";
+import type { Action, GameState, Player, RoundStatus } from "../types";
 
 // Decouple the reducer tests from shipped datasets: getCard returns fixtures so
 // these tests stay valid no matter which cards ship. "card-011" resolves to an
@@ -79,9 +79,17 @@ function playing(players: Player[], over: Partial<GameState> = {}): GameState {
   };
 }
 
+// Plays an action on the current turn and moves past the result, so tests that
+// only care about consequences can ignore the "resolving" pause.
+type WithoutTurn<A> = A extends { turn: number } ? Omit<A, "turn"> : A;
+function step(state: GameState, action: WithoutTurn<Action>): GameState {
+  const next = reducer(state, { turn: state.turn, ...action } as Action);
+  return next.phase === "resolving" ? reducer(next, { type: "CONTINUE", turn: next.turn }) : next;
+}
+
 describe("START_GAME", () => {
   it("deals the first card and initializes players", () => {
-    const s = reducer(initialState, {
+    const s = step(initialState, {
       type: "START_GAME",
       players: [
         { name: "Ana", token: "🦊" },
@@ -105,7 +113,7 @@ describe("START_GAME", () => {
 
 describe("TAP_OPTION", () => {
   it("correct tap adds a pending point and advances to the next active player", () => {
-    const s = reducer(playing([player("A"), player("B"), player("C")]), {
+    const s = step(playing([player("A"), player("B"), player("C")]), {
       type: "TAP_OPTION",
       optionIndex: CORRECT,
     });
@@ -116,7 +124,7 @@ describe("TAP_OPTION", () => {
   });
 
   it("skips players that are already out when advancing", () => {
-    const s = reducer(
+    const s = step(
       playing([player("A"), player("B", { roundStatus: "passed" }), player("C")]),
       { type: "TAP_OPTION", optionIndex: CORRECT },
     );
@@ -124,7 +132,7 @@ describe("TAP_OPTION", () => {
   });
 
   it("wrong tap clears pending points only and marks the player failed", () => {
-    const s = reducer(
+    const s = step(
       playing([player("A", { pendingPoints: 3, score: 5 }), player("B")]),
       { type: "TAP_OPTION", optionIndex: WRONG },
     );
@@ -136,13 +144,13 @@ describe("TAP_OPTION", () => {
 
   it("is a no-op on an already-revealed option", () => {
     const start = playing([player("A"), player("B")], { revealedOptions: [CORRECT] });
-    expect(reducer(start, { type: "TAP_OPTION", optionIndex: CORRECT })).toBe(
+    expect(step(start, { type: "TAP_OPTION", optionIndex: CORRECT })).toBe(
       start,
     );
   });
 
   it("sole survivor keeps taking consecutive turns", () => {
-    const s = reducer(
+    const s = step(
       playing([
         player("A"),
         player("B", { roundStatus: "failed" }),
@@ -161,7 +169,7 @@ describe("TAP_OPTION", () => {
     const start = playing([player("A", { pendingPoints: 4 }), player("B", { roundStatus: "failed" })], {
       revealedOptions: [0, 1, 4, 5, 7],
     });
-    const s = reducer(start, { type: "TAP_OPTION", optionIndex: 9 });
+    const s = step(start, { type: "TAP_OPTION", optionIndex: 9 });
     expect(s.phase).toBe("playing");
     expect(s.players[0].pendingPoints).toBe(5); // still pending, not banked
     expect(s.players[0].roundStatus).toBe("active");
@@ -173,7 +181,7 @@ describe("TAP_OPTION", () => {
       [player("A", { pendingPoints: 4 }), player("B", { roundStatus: "failed" })],
       { revealedOptions: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
     );
-    const s = reducer(start, { type: "TAP_OPTION", optionIndex: 9 });
+    const s = step(start, { type: "TAP_OPTION", optionIndex: 9 });
     expect(s.phase).toBe("roundEnd");
     expect(s.players[0].roundStatus).toBe("passed");
     // index 9 (Japón) is correct → pending 4 + 1 = 5, banked.
@@ -184,7 +192,7 @@ describe("TAP_OPTION", () => {
 
 describe("PASS", () => {
   it("banks pending points and marks the player passed", () => {
-    const s = reducer(
+    const s = step(
       playing([player("A", { pendingPoints: 2 }), player("B")]),
       { type: "PASS" },
     );
@@ -194,7 +202,7 @@ describe("PASS", () => {
   });
 
   it("ends the round when the last active player passes", () => {
-    const s = reducer(
+    const s = step(
       playing([player("A", { pendingPoints: 3 }), player("B", { roundStatus: "failed" })]),
       { type: "PASS" },
     );
@@ -210,7 +218,7 @@ describe("NEXT_ROUND", () => {
   });
 
   it("ends the game when a unique leader reached the target", () => {
-    const s = reducer(roundEnd([player("A", { score: 15 }), player("B", { score: 8 })]), {
+    const s = step(roundEnd([player("A", { score: 15 }), player("B", { score: 8 })]), {
       type: "NEXT_ROUND",
     });
     expect(s.phase).toBe("gameOver");
@@ -218,7 +226,7 @@ describe("NEXT_ROUND", () => {
   });
 
   it("plays a tiebreaker card when leaders tie at/above the target", () => {
-    const s = reducer(roundEnd([player("A", { score: 16 }), player("B", { score: 16 })]), {
+    const s = step(roundEnd([player("A", { score: 16 }), player("B", { score: 16 })]), {
       type: "NEXT_ROUND",
     });
     expect(s.phase).toBe("playing");
@@ -226,7 +234,7 @@ describe("NEXT_ROUND", () => {
   });
 
   it("deals the next card and rotates the starting player when nobody won", () => {
-    const s = reducer(roundEnd([player("A", { score: 10 }), player("B", { score: 8 })]), {
+    const s = step(roundEnd([player("A", { score: 10 }), player("B", { score: 8 })]), {
       type: "NEXT_ROUND",
     });
     expect(s.phase).toBe("playing");
@@ -237,7 +245,7 @@ describe("NEXT_ROUND", () => {
   });
 
   it("recycles played cards when the deck is exhausted", () => {
-    const s = reducer(
+    const s = step(
       roundEnd([player("A"), player("B")], {
         deck: [],
         usedCardIds: ["card-001", "card-002"],
@@ -253,7 +261,7 @@ describe("NEXT_ROUND", () => {
 
 describe("RESTART", () => {
   it("returns to setup", () => {
-    const s = reducer(playing([player("A")]), { type: "RESTART" });
+    const s = step(playing([player("A")]), { type: "RESTART" });
     expect(s.phase).toBe("setup");
     expect(s.players).toEqual([]);
   });
@@ -273,7 +281,7 @@ describe("TIME_OUT", () => {
   it("fails the current player, resets pending points, and advances turn", () => {
     const p1 = player("Ana", { pendingPoints: 3, roundStatus: "active" });
     const p2 = player("Beto", { pendingPoints: 1, roundStatus: "active" });
-    const s = reducer(playing([p1, p2]), { type: "TIME_OUT" });
+    const s = step(playing([p1, p2]), { type: "TIME_OUT" });
 
     expect(s.players[0].roundStatus).toBe("failed");
     expect(s.players[0].pendingPoints).toBe(0);
@@ -288,7 +296,7 @@ describe("answer cards (self-judged)", () => {
     playing(players, { currentCardId: "card-011", ...over });
 
   it("TAP_OPTION reveals the answer and waits for a verdict without scoring", () => {
-    const s = reducer(answering([player("A"), player("B")]), {
+    const s = step(answering([player("A"), player("B")]), {
       type: "TAP_OPTION",
       optionIndex: 3,
     });
@@ -305,9 +313,9 @@ describe("answer cards (self-judged)", () => {
       revealedOptions: [3],
       pendingOptionIndex: 3,
     });
-    expect(reducer(start, { type: "TAP_OPTION", optionIndex: 5 })).toBe(start);
-    expect(reducer(start, { type: "PASS" })).toBe(start);
-    expect(reducer(start, { type: "TIME_OUT" })).toBe(start);
+    expect(step(start, { type: "TAP_OPTION", optionIndex: 5 })).toBe(start);
+    expect(step(start, { type: "PASS" })).toBe(start);
+    expect(step(start, { type: "TIME_OUT" })).toBe(start);
   });
 
   it("JUDGE_ANSWER correct adds a pending point, records the verdict, advances", () => {
@@ -315,7 +323,7 @@ describe("answer cards (self-judged)", () => {
       revealedOptions: [3],
       pendingOptionIndex: 3,
     });
-    const s = reducer(start, { type: "JUDGE_ANSWER", correct: true });
+    const s = step(start, { type: "JUDGE_ANSWER", correct: true });
     expect(s.players[0].pendingPoints).toBe(1);
     expect(s.players[0].roundStatus).toBe("active");
     expect(s.pendingOptionIndex).toBeNull();
@@ -329,7 +337,7 @@ describe("answer cards (self-judged)", () => {
       revealedOptions: [3],
       pendingOptionIndex: 3,
     });
-    const s = reducer(start, { type: "JUDGE_ANSWER", correct: false });
+    const s = step(start, { type: "JUDGE_ANSWER", correct: false });
     expect(s.players[0].roundStatus).toBe("failed");
     expect(s.players[0].pendingPoints).toBe(0);
     expect(s.players[0].score).toBe(5); // banked score untouched
@@ -340,7 +348,7 @@ describe("answer cards (self-judged)", () => {
 
   it("JUDGE_ANSWER is a no-op when no verdict is pending", () => {
     const start = answering([player("A"), player("B")]);
-    expect(reducer(start, { type: "JUDGE_ANSWER", correct: true })).toBe(start);
+    expect(step(start, { type: "JUDGE_ANSWER", correct: true })).toBe(start);
   });
 
   it("ends the round and banks when the last option is judged", () => {
@@ -348,14 +356,14 @@ describe("answer cards (self-judged)", () => {
       [player("A", { pendingPoints: 4 }), player("B", { roundStatus: "failed" })],
       { revealedOptions: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], pendingOptionIndex: 9 },
     );
-    const s = reducer(start, { type: "JUDGE_ANSWER", correct: true });
+    const s = step(start, { type: "JUDGE_ANSWER", correct: true });
     expect(s.phase).toBe("roundEnd");
     expect(s.players[0].roundStatus).toBe("passed");
     expect(s.players[0].score).toBe(5); // pending 4 + 1, banked
   });
 
   it("START_GAME and NEXT_ROUND reset the judging state", () => {
-    const s = reducer(initialState, {
+    const s = step(initialState, {
       type: "START_GAME",
       players: [
         { name: "Ana", token: "🦊" },
@@ -373,14 +381,14 @@ describe("answer cards (self-judged)", () => {
 describe("stats", () => {
   it("accumulates a correct streak and resets it on a wrong answer", () => {
     const start = playing([player("A"), player("B", { roundStatus: "failed" })]);
-    const s1 = reducer(start, { type: "TAP_OPTION", optionIndex: CORRECT });
+    const s1 = step(start, { type: "TAP_OPTION", optionIndex: CORRECT });
     expect(s1.players[0].stats).toMatchObject({ correct: 1, currentStreak: 1, bestStreak: 1 });
     expect(s1.currentPlayerIndex).toBe(0); // sole survivor keeps the turn
 
-    const s2 = reducer(s1, { type: "TAP_OPTION", optionIndex: 1 }); // also correct
+    const s2 = step(s1, { type: "TAP_OPTION", optionIndex: 1 }); // also correct
     expect(s2.players[0].stats).toMatchObject({ correct: 2, currentStreak: 2, bestStreak: 2 });
 
-    const s3 = reducer(s2, { type: "TAP_OPTION", optionIndex: WRONG });
+    const s3 = step(s2, { type: "TAP_OPTION", optionIndex: WRONG });
     expect(s3.players[0].stats).toMatchObject({
       correct: 2,
       wrong: 1,
@@ -395,7 +403,7 @@ describe("stats", () => {
       player("B"),
     ];
     const start: GameState = { ...playing(players), phase: "roundEnd" };
-    const s = reducer(start, { type: "NEXT_ROUND" });
+    const s = step(start, { type: "NEXT_ROUND" });
     expect(s.players[0].stats).toMatchObject({ currentStreak: 3, bestStreak: 3 });
   });
 
@@ -404,7 +412,7 @@ describe("stats", () => {
       player("A", { stats: { ...emptyStats(), currentStreak: 2, bestStreak: 2 } }),
       player("B"),
     ]);
-    const s = reducer(start, { type: "TIME_OUT" });
+    const s = step(start, { type: "TIME_OUT" });
     expect(s.players[0].stats).toMatchObject({
       wrong: 0,
       timeouts: 1,
@@ -414,13 +422,13 @@ describe("stats", () => {
   });
 
   it("PASS increments planted and tracks the best single-round bank", () => {
-    const first = reducer(
+    const first = step(
       playing([player("A", { pendingPoints: 3 }), player("B")]),
       { type: "PASS" },
     );
     expect(first.players[0].stats).toMatchObject({ planted: 1, bestRound: 3 });
 
-    const second = reducer(
+    const second = step(
       playing([
         player("A", { pendingPoints: 1, stats: { ...emptyStats(), planted: 1, bestRound: 3 } }),
         player("B"),
@@ -436,13 +444,13 @@ describe("stats", () => {
       [player("A", { pendingPoints: 4 }), player("B", { roundStatus: "failed" })],
       { revealedOptions: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
     );
-    const s = reducer(start, { type: "TAP_OPTION", optionIndex: 9 });
+    const s = step(start, { type: "TAP_OPTION", optionIndex: 9 });
     expect(s.phase).toBe("roundEnd");
     expect(s.players[0].stats).toMatchObject({ bestRound: 5, planted: 0 });
   });
 
   it("START_GAME gives every player fresh stats", () => {
-    const s = reducer(initialState, {
+    const s = step(initialState, {
       type: "START_GAME",
       players: [
         { name: "Ana", token: "🦊" },
@@ -466,7 +474,7 @@ describe("choice cards", () => {
     const state = playing([player("Ana"), player("Bea")], {
       currentCardId: "card-choice",
     });
-    return reducer(state, { type: "TAP_OPTION", optionIndex });
+    return step(state, { type: "TAP_OPTION", optionIndex });
   }
 
   it("reveals the option and waits for a label instead of scoring", () => {
@@ -478,7 +486,7 @@ describe("choice cards", () => {
   });
 
   it("scores and passes the turn when the label is right", () => {
-    const s = reducer(choosing(0), { type: "CHOOSE_LABEL", label: "A" });
+    const s = step(choosing(0), { type: "CHOOSE_LABEL", label: "A" });
     expect(s.pendingOptionIndex).toBeNull();
     expect(s.optionVerdicts[0]).toBe(true);
     expect(s.players[0].pendingPoints).toBe(1);
@@ -487,7 +495,7 @@ describe("choice cards", () => {
   });
 
   it("fails the player for the round when the label is wrong", () => {
-    const s = reducer(choosing(0), { type: "CHOOSE_LABEL", label: "B" });
+    const s = step(choosing(0), { type: "CHOOSE_LABEL", label: "B" });
     expect(s.optionVerdicts[0]).toBe(false);
     expect(s.players[0].pendingPoints).toBe(0);
     expect(s.players[0].roundStatus).toBe("failed");
@@ -495,21 +503,20 @@ describe("choice cards", () => {
   });
 
   it("ignores a label that is not on the card", () => {
-    const s = reducer(choosing(0), { type: "CHOOSE_LABEL", label: "Z" });
+    const s = step(choosing(0), { type: "CHOOSE_LABEL", label: "Z" });
     expect(s.optionVerdicts[0]).toBe(false);
     expect(s.players[0].roundStatus).toBe("failed");
   });
 
-  it("ignores taps, PASS and TIME_OUT while a pick is pending", () => {
+  it("ignores taps and PASS while a pick is pending", () => {
     const s = choosing(0);
-    expect(reducer(s, { type: "TAP_OPTION", optionIndex: 3 })).toBe(s);
-    expect(reducer(s, { type: "PASS" })).toBe(s);
-    expect(reducer(s, { type: "TIME_OUT" })).toBe(s);
+    expect(step(s, { type: "TAP_OPTION", optionIndex: 3 })).toBe(s);
+    expect(step(s, { type: "PASS" })).toBe(s);
   });
 
   it("ignores CHOOSE_LABEL when no pick is pending", () => {
     const s = playing([player("Ana")], { currentCardId: "card-choice" });
-    expect(reducer(s, { type: "CHOOSE_LABEL", label: "A" })).toBe(s);
+    expect(step(s, { type: "CHOOSE_LABEL", label: "A" })).toBe(s);
   });
 
   it("clears a pending pick when the next card is dealt", () => {
@@ -518,10 +525,67 @@ describe("choice cards", () => {
       currentCardId: "card-choice",
       deck: ["card-choice"],
     });
-    const tapped = reducer(solo, { type: "TAP_OPTION", optionIndex: 0 });
-    const failed = reducer(tapped, { type: "CHOOSE_LABEL", label: "B" });
+    const tapped = step(solo, { type: "TAP_OPTION", optionIndex: 0 });
+    const failed = step(tapped, { type: "CHOOSE_LABEL", label: "B" });
     expect(failed.phase).toBe("roundEnd");
-    const next = reducer(failed, { type: "NEXT_ROUND" });
+    const next = step(failed, { type: "NEXT_ROUND" });
     expect(next.pendingOptionIndex).toBeNull();
+  });
+});
+
+describe("turn resolution", () => {
+  const tap = (turn: number, optionIndex: number): Action => ({ type: "TAP_OPTION", turn, optionIndex });
+
+  it("holds on the result before the turn passes", () => {
+    const s = reducer(playing([player("A"), player("B")]), tap(0, CORRECT));
+    expect(s.phase).toBe("resolving");
+    expect(s.currentPlayerIndex).toBe(0);
+    expect(s.lastTurn).toEqual({ playerIndex: 0, optionIndex: CORRECT, outcome: "correct" });
+  });
+
+  it("a double tap never plays for the next player", () => {
+    const first = reducer(playing([player("A"), player("B")]), tap(0, CORRECT));
+    expect(reducer(first, tap(0, WRONG))).toBe(first);
+    const next = reducer(first, { type: "CONTINUE", turn: 0 });
+    expect(next.currentPlayerIndex).toBe(1);
+    expect(reducer(next, tap(0, WRONG))).toBe(next); // arrived late
+    expect(next.players[1].roundStatus).toBe("active");
+  });
+
+  it("shows the last reveal before the round ends", () => {
+    const s = reducer(playing([player("A")]), tap(0, WRONG));
+    expect(s.phase).toBe("resolving");
+    expect(reducer(s, { type: "CONTINUE", turn: 0 }).phase).toBe("roundEnd");
+  });
+
+  it("a duplicate CONTINUE or TIME_OUT is ignored", () => {
+    const out = reducer(playing([player("A"), player("B")]), { type: "TIME_OUT", turn: 0 });
+    expect(reducer(out, { type: "TIME_OUT", turn: 0 })).toBe(out);
+    const next = reducer(out, { type: "CONTINUE", turn: 0 });
+    expect(reducer(next, { type: "CONTINUE", turn: 0 })).toBe(next);
+    expect(reducer(next, { type: "TIME_OUT", turn: 0 })).toBe(next);
+    expect(next.players[1].roundStatus).toBe("active");
+  });
+
+  it("running out of time mid-pick on a choice card fails the player", () => {
+    const start = playing([player("A"), player("B")], { currentCardId: "card-choice" });
+    const s = reducer(reducer(start, tap(0, 0)), { type: "TIME_OUT", turn: 0 });
+    expect(s.lastTurn).toEqual({ playerIndex: 0, optionIndex: 0, outcome: "timeout" });
+    expect(s.optionVerdicts).toEqual({ 0: false });
+    expect(s.pendingOptionIndex).toBeNull();
+    expect(s.players[0].stats.timeouts).toBe(1);
+  });
+
+  it("starts a new turn number with each card", () => {
+    const start: GameState = { ...playing([player("A")]), phase: "roundEnd", turn: 7 };
+    const s = reducer(start, { type: "NEXT_ROUND" });
+    expect(s.turn).toBe(8);
+    expect(s.lastTurn).toBeNull();
+  });
+
+  it("survives a database round trip that drops nulls", () => {
+    const s = reducer(playing([player("A"), player("B")]), { type: "PASS", turn: 0 });
+    const raw = JSON.parse(JSON.stringify(s, (_k, v) => v ?? undefined));
+    expect(normalizeGameState(raw).lastTurn).toEqual(s.lastTurn);
   });
 });

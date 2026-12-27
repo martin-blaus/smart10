@@ -1,64 +1,58 @@
-import { useEffect, useRef } from "react";
+import type { Player, TurnOutcome } from "../types";
 import { strings } from "../i18n/strings";
 
 interface Props {
-  playerName: string;
-  playerToken?: string;
-  lastResult: "correct" | "wrong" | null;
-  onDone: () => void;
+  outcome: TurnOutcome | null; // null when a card is just starting
+  player: Player | null; // who plays next; null when nobody new does
+  onSkip: () => void;
 }
 
-// Brief full-screen flash shown on a turn change: reports the result of the
-// action that just happened and names the next player, then fades on its own.
-// Tap anywhere to skip. Replaces the old blocking "hand off the device" dialog.
-export function TurnTransition({ playerName, playerToken, lastResult, onDone }: Props) {
-  const onDoneRef = useRef(onDone);
-  onDoneRef.current = onDone;
+const OUTCOME_LABEL: Record<TurnOutcome, string> = {
+  correct: strings.correctSo,
+  wrong: strings.wrongSo,
+  timeout: strings.timeUp,
+  planted: strings.statusPassed,
+};
 
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t = window.setTimeout(() => onDoneRef.current(), reduced ? 700 : 1300);
-    return () => clearTimeout(t);
-  }, []);
-
-  const tint =
-    lastResult === "correct"
-      ? "bg-correct/25"
-      : lastResult === "wrong"
-        ? "bg-wrong/25"
-        : "bg-[#122318]/95";
+// Brief full-screen flash between turns: how the last one went and who is next.
+// Purely presentational — useTurnFlow decides when it shows and for how long.
+export function TurnTransition({ outcome, player, onSkip }: Props) {
+  const good = outcome === "correct";
+  const bad = outcome === "wrong" || outcome === "timeout";
 
   return (
     <div
-      onClick={() => onDoneRef.current()}
+      onClick={onSkip}
       role="status"
       aria-live="assertive"
       className={
         "fixed inset-0 z-50 backdrop-blur-sm flex flex-col items-center justify-center px-6 text-center fade-in [overscroll-behavior:contain] " +
-        tint
+        (good ? "bg-correct/25" : bad ? "bg-wrong/25" : "bg-[#122318]/95")
       }
     >
-      {lastResult && (
+      {outcome && (
         <span
           className={
             "eyebrow text-2xl mb-6 " +
-            (lastResult === "correct" ? "text-correct" : "text-wrong")
+            (good ? "text-correct" : bad ? "text-wrong" : "text-parchment-dim")
           }
         >
-          {lastResult === "correct" ? strings.correctSo : strings.wrongSo}
+          {OUTCOME_LABEL[outcome]}
         </span>
       )}
-      <span className="eyebrow text-parchment-dim mb-3">{strings.turnNext}</span>
-      <div className="flex flex-col items-center gap-2">
-        {playerToken && (
-          <span aria-hidden="true" className="select-none text-5xl">
-            {playerToken}
-          </span>
-        )}
-        <span className="font-display text-3xl font-bold text-parchment">
-          {playerName}
-        </span>
-      </div>
+      {player && (
+        <>
+          <span className="eyebrow text-parchment-dim mb-3">{strings.turnNext}</span>
+          <div className="flex flex-col items-center gap-2">
+            <span aria-hidden="true" className="select-none text-5xl">
+              {player.token}
+            </span>
+            <span className="font-display text-3xl font-bold text-parchment">
+              {player.name}
+            </span>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -26,7 +26,17 @@ export interface Player {
   stats: PlayerStats;
 }
 
-export type Phase = "setup" | "playing" | "roundEnd" | "gameOver";
+// "resolving" sits between an action and its consequence for the turn order: the
+// outcome is scored and on show, but nobody can act until CONTINUE.
+export type Phase = "setup" | "playing" | "resolving" | "roundEnd" | "gameOver";
+
+export type TurnOutcome = "correct" | "wrong" | "timeout" | "planted";
+
+export interface TurnResult {
+  playerIndex: number;
+  optionIndex: number | null; // null when no option was in play
+  outcome: TurnOutcome;
+}
 
 export interface GameState {
   phase: Phase;
@@ -45,6 +55,11 @@ export interface GameState {
   // judged correct). Used for rendering the peg green/red; cleared each card.
   optionVerdicts: Record<number, boolean>;
   targetScore: number;
+  // Identifies the current turn; bumps whenever a new one begins. Turn actions
+  // carry it so a late or duplicate one can't land on somebody else's turn.
+  turn: number;
+  // How the latest turn on this card went; null until the first one resolves.
+  lastTurn: TurnResult | null;
   winnerIndexes: number[]; // filled when phase === "gameOver"
   blitz: boolean;
 }
@@ -57,10 +72,11 @@ export type Action =
       deck: string[];
       blitz: boolean;
     }
-  | { type: "TAP_OPTION"; optionIndex: number }
-  | { type: "JUDGE_ANSWER"; correct: boolean }
-  | { type: "CHOOSE_LABEL"; label: string }
-  | { type: "PASS" }
+  | { type: "TAP_OPTION"; turn: number; optionIndex: number }
+  | { type: "JUDGE_ANSWER"; turn: number; correct: boolean }
+  | { type: "CHOOSE_LABEL"; turn: number; label: string }
+  | { type: "PASS"; turn: number }
+  | { type: "TIME_OUT"; turn: number }
+  | { type: "CONTINUE"; turn: number }
   | { type: "NEXT_ROUND" }
-  | { type: "RESTART" }
-  | { type: "TIME_OUT" };
+  | { type: "RESTART" };
