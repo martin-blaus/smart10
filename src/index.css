@@ -273,6 +273,39 @@ a,
   transform-origin: center;
 }
 
+@keyframes slideIn {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+.slide-in {
+  animation: slideIn 0.22s ease-out;
+}
+
+/* A big pot lost. */
+@keyframes shake {
+  20%, 60% {
+    transform: translateX(-7px);
+  }
+  40%, 80% {
+    transform: translateX(7px);
+  }
+}
+.shake {
+  animation: shake 0.4s ease;
+}
+
+/* The plant button while there is a lot to lose. */
+@keyframes hotPot {
+  50% {
+    box-shadow: 0 0 22px rgba(240, 200, 105, 0.75);
+  }
+}
+.hot-pot {
+  animation: hotPot 1.3s ease-in-out infinite;
+}
+
 @keyframes pop {
   0% {
     transform: scale(1);

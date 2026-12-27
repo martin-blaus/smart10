@@ -12,8 +12,11 @@ export const initialState: GameState = {
   currentCardId: null,
   revealedOptions: [],
   pendingOptionIndex: null,
+  answerShown: false,
   optionVerdicts: {},
   targetScore: 15,
+  cardLimit: null,
+  history: [],
   turn: 0,
   lastTurn: null,
   winnerIndexes: [],
@@ -42,11 +45,16 @@ export function normalizeGameState(raw: Partial<GameState>): GameState {
     usedCardIds: raw.usedCardIds ?? [],
     revealedOptions: raw.revealedOptions ?? [],
     optionVerdicts: raw.optionVerdicts ?? {},
+    history: raw.history ?? [],
     winnerIndexes: raw.winnerIndexes ?? [],
     pendingOptionIndex: raw.pendingOptionIndex ?? null,
     currentCardId: raw.currentCardId ?? null,
     lastTurn: raw.lastTurn
-      ? { ...raw.lastTurn, optionIndex: raw.lastTurn.optionIndex ?? null }
+      ? {
+          ...raw.lastTurn,
+          optionIndex: raw.lastTurn.optionIndex ?? null,
+          points: raw.lastTurn.points ?? 0,
+        }
       : null,
   };
 }
@@ -60,6 +68,7 @@ export function emptyStats(): PlayerStats {
     bestStreak: 0,
     currentStreak: 0,
     bestRound: 0,
+    biggestLoss: 0,
   };
 }
 
@@ -118,7 +127,12 @@ function endRound(state: GameState): GameState {
   const players = state.players.map((p) =>
     p.roundStatus === "active" ? bank(p, false) : p,
   );
-  return { ...state, players, phase: "roundEnd" };
+  return {
+    ...state,
+    players,
+    phase: "roundEnd",
+    history: [...state.history, players.map((p) => p.score)],
+  };
 }
 
 // Who plays once the current turn is over, or null if the round ends instead
@@ -129,9 +143,11 @@ export function nextPlayerIndex(state: GameState): number | null {
   return next === -1 ? null : next;
 }
 
-// Who leads at or above the target. One player has won, several are tied (so
-// the next card is a tiebreaker), none means the game goes on.
-export function targetReachedBy(state: GameState): number[] {
+// Who has finished, judged between cards. One player has won, several are tied
+// (so the next card is a tiebreaker), none means the game goes on. A run
+// finishes with its last card.
+export function finishersOf(state: GameState): number[] {
+  if (state.cardLimit !== null) return state.history.length >= state.cardLimit ? [0] : [];
   const best = Math.max(...state.players.map((p) => p.score));
   if (best < state.targetScore) return [];
   return state.players.flatMap((p, i) => (p.score === best ? [i] : []));
@@ -162,6 +178,7 @@ function dealCard(state: GameState, startIndex: number): GameState {
     currentCardId: nextCardId,
     revealedOptions: [],
     pendingOptionIndex: null,
+    answerShown: false,
     optionVerdicts: {},
     turn: state.turn + 1,
     lastTurn: null,
@@ -175,6 +192,7 @@ function resolveTurn(
   outcome: TurnOutcome,
   optionIndex: number | null,
 ): GameState {
+  const pot = state.players[state.currentPlayerIndex].pendingPoints;
   return {
     ...state,
     players: state.players.map((p, i) =>
@@ -182,7 +200,13 @@ function resolveTurn(
     ),
     phase: "resolving",
     pendingOptionIndex: null,
-    lastTurn: { playerIndex: state.currentPlayerIndex, optionIndex, outcome },
+    answerShown: false,
+    lastTurn: {
+      playerIndex: state.currentPlayerIndex,
+      optionIndex,
+      outcome,
+      points: outcome === "correct" ? pot + 1 : pot,
+    },
   };
 }
 
@@ -211,6 +235,7 @@ function applyOutcome(p: Player, outcome: TurnOutcome): Player {
       wrong: p.stats.wrong + (outcome === "wrong" ? 1 : 0),
       timeouts: p.stats.timeouts + (outcome === "timeout" ? 1 : 0),
       currentStreak: 0,
+      biggestLoss: Math.max(p.stats.biggestLoss, p.pendingPoints),
     },
   };
 }
@@ -245,6 +270,7 @@ export function reducer(state: GameState, action: Action): GameState {
         deck: action.deck,
         usedCardIds: [],
         blitz: action.blitz,
+        cardLimit: action.cardLimit ?? null,
       };
       return dealCard(base, 0);
     }
@@ -279,9 +305,16 @@ export function reducer(state: GameState, action: Action): GameState {
       );
     }
 
+    case "SHOW_ANSWER": {
+      if (state.phase !== "playing" || state.pendingOptionIndex === null) return state;
+      const card = getCard(state.currentCardId);
+      if (state.answerShown || !card || !isAnswerCard(card)) return state;
+      return { ...state, answerShown: true };
+    }
+
     case "JUDGE_ANSWER": {
       if (state.phase !== "playing") return state;
-      if (state.pendingOptionIndex === null) return state;
+      if (state.pendingOptionIndex === null || !state.answerShown) return state;
       const card = getCard(state.currentCardId);
       if (!card || !isAnswerCard(card)) return state;
       return settleReveal(
@@ -315,12 +348,11 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case "TIME_OUT": {
       if (state.phase !== "playing") return state;
+      // Picking a label or saying the answer is still the player's thinking
+      // time. Once the answer is out the table is judging, off the clock.
+      if (state.answerShown) return state;
       const pending = state.pendingOptionIndex;
       if (pending === null) return resolveTurn(state, "timeout", null);
-      // A choice pick is still the player's thinking time, so the clock applies.
-      // On an answer card the answer is already out and the table is judging.
-      const card = getCard(state.currentCardId);
-      if (!card || !isChoiceCard(card)) return state;
       return settleReveal(state, pending, "timeout");
     }
 
@@ -343,7 +375,7 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case "NEXT_ROUND": {
       if (state.phase !== "roundEnd") return state;
-      const finishers = targetReachedBy(state);
+      const finishers = finishersOf(state);
       if (finishers.length === 1) {
         return { ...state, phase: "gameOver", winnerIndexes: finishers };
       }

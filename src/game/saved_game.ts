@@ -11,6 +11,7 @@ export interface GameSetup {
   target: number;
   deckChoice: DeckChoice;
   blitz: boolean;
+  cardLimit: number | null; // set for solo runs
 }
 
 export interface SavedGame {

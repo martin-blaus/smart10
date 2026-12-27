@@ -91,18 +91,18 @@ export function JudgePanel({ option, onVerdict }: Props) {
 
   return (
     <RevealSheet label={strings.judgePrompt}>
-      {/* Directional hints, brighter as the card is dragged toward each side. */}
+      {/* Directional hints, shown as the card is dragged toward each side. */}
       <span
         aria-hidden
         className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 z-10 eyebrow text-wrong-hi text-lg transition-opacity"
-        style={{ opacity: dir === -1 ? 1 : 0.25 }}
+        style={{ opacity: dir === -1 ? 1 : 0 }}
       >
         ← {strings.judgeSwipeLeft}
       </span>
       <span
         aria-hidden
         className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 z-10 eyebrow text-correct-hi text-lg transition-opacity"
-        style={{ opacity: dir === 1 ? 1 : 0.25 }}
+        style={{ opacity: dir === 1 ? 1 : 0 }}
       >
         {strings.judgeSwipeRight} →
       </span>

@@ -15,6 +15,7 @@ export interface PlayerStats {
   bestStreak: number;
   currentStreak: number;
   bestRound: number; // most points ever banked in a single round
+  biggestLoss: number; // most points ever lost to one miss
 }
 
 export interface Player {
@@ -36,6 +37,8 @@ export interface TurnResult {
   playerIndex: number;
   optionIndex: number | null; // null when no option was in play
   outcome: TurnOutcome;
+  // The pot after a correct answer, what was banked by planting, or what a miss lost.
+  points: number;
 }
 
 export interface GameState {
@@ -51,10 +54,17 @@ export interface GameState {
   // verdict (answer cards) or the player's label pick (choice cards). Null when
   // nothing is pending. Which action resolves it follows from the card's type.
   pendingOptionIndex: number | null;
+  // Answer cards only: the pending option's answer is out and being judged.
+  // Until then the player is still thinking, so it stays hidden everywhere.
+  answerShown: boolean;
   // Verdicts delivered on answer- and choice-card options this card (index →
   // judged correct). Used for rendering the peg green/red; cleared each card.
   optionVerdicts: Record<number, boolean>;
   targetScore: number;
+  // A solo run ends after this many cards, whatever the score. Null when the
+  // game is a race to targetScore.
+  cardLimit: number | null;
+  history: number[][]; // everyone's score after each finished card
   // Identifies the current turn; bumps whenever a new one begins. Turn actions
   // carry it so a late or duplicate one can't land on somebody else's turn.
   turn: number;
@@ -71,8 +81,10 @@ export type Action =
       targetScore: number;
       deck: string[];
       blitz: boolean;
+      cardLimit?: number | null;
     }
   | { type: "TAP_OPTION"; turn: number; optionIndex: number }
+  | { type: "SHOW_ANSWER"; turn: number }
   | { type: "JUDGE_ANSWER"; turn: number; correct: boolean }
   | { type: "CHOOSE_LABEL"; turn: number; label: string }
   | { type: "PASS"; turn: number }

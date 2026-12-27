@@ -312,6 +312,7 @@ describe("answer cards (self-judged)", () => {
     const start = answering([player("A"), player("B")], {
       revealedOptions: [3],
       pendingOptionIndex: 3,
+      answerShown: true,
     });
     expect(step(start, { type: "TAP_OPTION", optionIndex: 5 })).toBe(start);
     expect(step(start, { type: "PASS" })).toBe(start);
@@ -322,6 +323,7 @@ describe("answer cards (self-judged)", () => {
     const start = answering([player("A"), player("B")], {
       revealedOptions: [3],
       pendingOptionIndex: 3,
+      answerShown: true,
     });
     const s = step(start, { type: "JUDGE_ANSWER", correct: true });
     expect(s.players[0].pendingPoints).toBe(1);
@@ -336,6 +338,7 @@ describe("answer cards (self-judged)", () => {
     const start = answering([player("A", { pendingPoints: 3, score: 5 }), player("B")], {
       revealedOptions: [3],
       pendingOptionIndex: 3,
+      answerShown: true,
     });
     const s = step(start, { type: "JUDGE_ANSWER", correct: false });
     expect(s.players[0].roundStatus).toBe("failed");
@@ -354,7 +357,7 @@ describe("answer cards (self-judged)", () => {
   it("ends the round and banks when the last option is judged", () => {
     const start = answering(
       [player("A", { pendingPoints: 4 }), player("B", { roundStatus: "failed" })],
-      { revealedOptions: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], pendingOptionIndex: 9 },
+      { revealedOptions: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], pendingOptionIndex: 9, answerShown: true },
     );
     const s = step(start, { type: "JUDGE_ANSWER", correct: true });
     expect(s.phase).toBe("roundEnd");
@@ -540,7 +543,7 @@ describe("turn resolution", () => {
     const s = reducer(playing([player("A"), player("B")]), tap(0, CORRECT));
     expect(s.phase).toBe("resolving");
     expect(s.currentPlayerIndex).toBe(0);
-    expect(s.lastTurn).toEqual({ playerIndex: 0, optionIndex: CORRECT, outcome: "correct" });
+    expect(s.lastTurn).toEqual({ playerIndex: 0, optionIndex: CORRECT, outcome: "correct", points: 1 });
   });
 
   it("a double tap never plays for the next player", () => {
@@ -570,7 +573,7 @@ describe("turn resolution", () => {
   it("running out of time mid-pick on a choice card fails the player", () => {
     const start = playing([player("A"), player("B")], { currentCardId: "card-choice" });
     const s = reducer(reducer(start, tap(0, 0)), { type: "TIME_OUT", turn: 0 });
-    expect(s.lastTurn).toEqual({ playerIndex: 0, optionIndex: 0, outcome: "timeout" });
+    expect(s.lastTurn).toEqual({ playerIndex: 0, optionIndex: 0, outcome: "timeout", points: 0 });
     expect(s.optionVerdicts).toEqual({ 0: false });
     expect(s.pendingOptionIndex).toBeNull();
     expect(s.players[0].stats.timeouts).toBe(1);
@@ -587,5 +590,68 @@ describe("turn resolution", () => {
     const s = reducer(playing([player("A"), player("B")]), { type: "PASS", turn: 0 });
     const raw = JSON.parse(JSON.stringify(s, (_k, v) => v ?? undefined));
     expect(normalizeGameState(raw).lastTurn).toEqual(s.lastTurn);
+  });
+});
+
+describe("answer cards: say it before you see it", () => {
+  const pending = () =>
+    step(playing([player("A", { pendingPoints: 2 }), player("B")], { currentCardId: "card-011" }), {
+      type: "TAP_OPTION",
+      optionIndex: 3,
+    });
+
+  it("can't be judged until the answer is shown", () => {
+    const s = pending();
+    expect(s.answerShown).toBe(false);
+    expect(step(s, { type: "JUDGE_ANSWER", correct: true })).toBe(s);
+    const judged = step(step(s, { type: "SHOW_ANSWER" }), { type: "JUDGE_ANSWER", correct: true });
+    expect(judged.players[0].pendingPoints).toBe(3);
+  });
+
+  it("runs the clock until the answer is shown, and not after", () => {
+    const s = pending();
+    expect(reducer(s, { type: "TIME_OUT", turn: s.turn }).lastTurn).toMatchObject({
+      outcome: "timeout",
+      points: 2,
+    });
+    const shown = step(s, { type: "SHOW_ANSWER" });
+    expect(step(shown, { type: "TIME_OUT" })).toBe(shown);
+  });
+
+  it("FORFEIT settles it as a miss even before it is shown", () => {
+    const s = step(pending(), { type: "FORFEIT" });
+    expect(s.players[0].roundStatus).toBe("failed");
+    expect(s.currentPlayerIndex).toBe(1);
+  });
+});
+
+describe("runs and history", () => {
+  const start = (cardLimit: number) =>
+    reducer(initialState, {
+      type: "START_GAME",
+      players: [{ name: "A", token: "🦊" }],
+      targetScore: 1,
+      deck: ["c1", "c2", "c3"],
+      blitz: false,
+      cardLimit,
+    });
+  const playCard = (s: GameState) =>
+    step(step(s, { type: "TAP_OPTION", optionIndex: CORRECT }), { type: "PASS" });
+
+  it("ends after its last card, not on reaching the target", () => {
+    let s = reducer(playCard(start(2)), { type: "NEXT_ROUND" });
+    expect(s.phase).toBe("playing");
+    s = reducer(playCard(s), { type: "NEXT_ROUND" });
+    expect(s.phase).toBe("gameOver");
+    expect(s.winnerIndexes).toEqual([0]);
+    expect(s.history).toEqual([[1], [2]]);
+  });
+
+  it("remembers the biggest pot lost", () => {
+    const s = step(playing([player("A", { pendingPoints: 4 }), player("B")]), {
+      type: "TAP_OPTION",
+      optionIndex: WRONG,
+    });
+    expect(s.players[0].stats.biggestLoss).toBe(4);
   });
 });

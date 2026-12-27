@@ -1,5 +1,7 @@
 import type { DeckChoice } from "../game/deck";
 
+const countPoints = (n: number) => (n === 1 ? "1 punto" : `${n} puntos`);
+
 // All user-facing text lives here (Spanish). Code stays in English.
 export const strings = {
   appTitle: "Smart10",
@@ -24,6 +26,7 @@ export const strings = {
   datasetOriginal: "Original",
   datasetArgentina: "Argentina",
   datasetAll: "Todas",
+  soloRunIntro: (cards: number) => `${cards} cartas. Sumá todo lo que puedas.`,
   setupBlitz: "Modo Blitz",
   blitzActive: "Activo (15s)",
   blitzInactive: "Inactivo",
@@ -47,7 +50,7 @@ export const strings = {
     {
       icon: "👆",
       title: "Elegí una respuesta",
-      body: "Cada carta tiene una pregunta y 10 respuestas. En tu turno, tocá una y mirá si acertaste.",
+      body: "Cada carta tiene una pregunta y 10 respuestas. En tu turno, elegí una. Si la respuesta está oculta, decila en voz alta antes de mostrarla.",
     },
     {
       icon: "🖐️",
@@ -77,8 +80,9 @@ export const strings = {
   // Game
   turnOf: (name: string) => `Turno de ${name}`,
   cardNumber: (n: number) => `Carta ${n}`,
-  thisRound: "esta ronda",
+  thisCard: "en juego",
   pass: "¡Me planto!",
+  passWith: (n: number) => `Me planto con ${n}`,
   passNoPointsConfirm: "¿Plantarte sin sumar puntos esta ronda?",
   passConfirmYes: "Sí, me planto",
   passConfirmNo: "Seguir jugando",
@@ -87,8 +91,15 @@ export const strings = {
   correctSo: "¡Correcto!",
   wrongSo: "¡Fallaste!",
   timeUp: "¡Se acabó el tiempo!",
+  plantedWith: (n: number) => (n === 0 ? "Se plantó" : `Guardó ${countPoints(n)}`),
+  wrongLost: (n: number) => `¡Falló y perdió ${countPoints(n)}!`,
+  timeUpLost: (n: number) => `¡Tiempo! Perdió ${countPoints(n)}`,
+  runProgress: (card: number, total: number) => `Carta ${card} de ${total}`,
+  runBest: (n: number) => `Récord: ${n}`,
 
   // Self-judged (answer) cards
+  sayPrompt: "Decí tu respuesta en voz alta.",
+  showAnswer: "Mostrar respuesta",
   judgePrompt: "¿La acertó?",
   judgeAnswerWas: "La respuesta era:",
   judgeCorrect: "Sí, ¡acertó!",
@@ -105,9 +116,6 @@ export const strings = {
   statusPassed: "Se plantó",
   statusFailed: "Falló",
 
-  // Turn transition
-  turnNext: "Ahora juega:",
-
   // Round end
   roundEndTitle: "Fin de la ronda",
   roundEndAnswers: "Las respuestas",
@@ -120,7 +128,25 @@ export const strings = {
   // Results
   winnerTitle: (name: string) => `¡Ganó ${name}!`,
   soloResultEyebrow: "Modo solitario",
-  soloResultTitle: "¡Lo lograste!",
+  soloResultTitle: "¡Terminaste!",
+  soloNewBest: "¡Nuevo récord!",
+  soloPreviousBest: (n: number) => `Tu récord era ${n}`,
+  soloBest: (n: number) => `Tu récord es ${n}`,
+  comeback: (name: string, n: number) => `${name} llegó a estar ${n} puntos abajo y lo dio vuelta.`,
+  biggestLoss: (name: string, n: number) => `La jugada que dolió: ${name} perdió ${n} puntos de una.`,
+  biggestRound: (name: string, n: number) => `La mejor carta: ${name} se llevó ${n} puntos.`,
+
+  // Daily card
+  dailyTitle: "Carta del día",
+  dailyNew: "La misma para todos. Un solo intento.",
+  dailyUnderway: "Seguí donde la dejaste",
+  dailyDone: (marks: string, points: number) => `${marks} ${countPoints(points)}`,
+  dailyTomorrow: "Mañana hay otra.",
+  dailyShare: "Compartir resultado",
+  dailyCopied: "¡Copiado!",
+  dailyShareText: (date: string, marks: string, points: number, url: string) =>
+    `Smart10 · Carta del día ${date}\n${marks} ${countPoints(points)}\n${url}`,
+  backHome: "Volver al inicio",
   finalStandings: "Posiciones finales",
   playAgainSame: "Jugar de nuevo",
   playAgainNew: "Nuevos jugadores",

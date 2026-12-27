@@ -124,3 +124,45 @@ it("explains the rules once, on first launch", () => {
   reload();
   expect(screen.queryByText(strings.howToSteps[0].title)).toBeNull();
 });
+
+it("gives one attempt at the daily card and leaves a saved game alone", () => {
+  render(<App />);
+  startMulti(["Ana", "Beto"]);
+  const saved = loadSavedGame();
+  click(strings.menu);
+  click(strings.quit);
+
+  click(new RegExp(strings.dailyTitle));
+  wait(500);
+  click(strings.pass);
+  click(strings.passConfirmYes);
+  wait(2000);
+  click(strings.seeResult);
+  expect(screen.getByText(strings.dailyShare)).toBeTruthy();
+
+  reload();
+  expect(loadSavedGame()).toEqual(saved);
+  click(new RegExp(strings.dailyTitle));
+  expect(screen.getByText(strings.dailyShare)).toBeTruthy(); // the result, not a second try
+});
+
+it("ends a solo run after its cards and keeps the record", () => {
+  render(<App />);
+  click(strings.modeSolo);
+  click(strings.setupStart);
+  const { state, setup } = loadSavedGame()!;
+  state.history = Array.from({ length: 9 }, () => [7]);
+  state.players[0].score = 7;
+  localStorage.setItem("smart10:game", JSON.stringify({ state, setup }));
+  reload();
+  click(new RegExp(strings.resumeGame));
+  wait(500);
+  click(strings.pass);
+  click(strings.passConfirmYes);
+  wait(2000);
+  click(strings.seeResult);
+  expect(screen.getByText(strings.soloNewBest)).toBeTruthy();
+  reload();
+  click(strings.modeSolo);
+  expect(screen.getByText(strings.runBest(7))).toBeTruthy();
+});

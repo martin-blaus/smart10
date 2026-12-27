@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { GameState } from "../types";
 import type { GameSetup } from "../game/saved_game";
+import { bestRun, RUN_LENGTH } from "../game/records";
 import { readStored, writeStored } from "../storage";
+import { marksText } from "./daily_result";
 import { strings, DECK_LABELS, DECK_CHOICES } from "../i18n/strings";
 import type { DeckChoice } from "../game/deck";
 import { MuteButton } from "../components/mute_button";
@@ -39,6 +41,8 @@ interface Props {
   onStart: (setup: GameSetup) => void;
   savedGame: GameState | null; // an unfinished local game to offer
   onResume: () => void;
+  daily: GameState | null; // today's card, if it was started
+  onPlayDaily: (player: { name: string; token: string }) => void;
   onStartOnline: (
     action: "create" | "join",
     playerName: string,
@@ -88,7 +92,14 @@ function loadTable(): Table {
   };
 }
 
-export function SetupScreen({ onStart, onStartOnline, savedGame, onResume }: Props) {
+export function SetupScreen({
+  onStart,
+  onStartOnline,
+  savedGame,
+  onResume,
+  daily,
+  onPlayDaily,
+}: Props) {
   const [table] = useState(loadTable);
   const [howToOpen, setHowToOpen] = useState(() => readStored(HOW_TO_SEEN_KEY) !== true);
   const [confirmingReplace, setConfirmingReplace] = useState(false);
@@ -158,6 +169,14 @@ export function SetupScreen({ onStart, onStartOnline, savedGame, onResume }: Pro
       ? (names[0].trim().length > 0 && (onlineAction === "create" || roomCodeInput.trim().length === 4))
       : (mode === "solo" || names.length >= MIN_PLAYERS);
 
+  const rules = {
+    target: targetScore,
+    deckChoice: datasetKey,
+    blitz,
+    cardLimit: mode === "solo" ? RUN_LENGTH : null,
+  };
+  const best = mode === "solo" ? bestRun({ ...rules, players: [] }) : null;
+
   const pickMode = (m: Mode) => {
     setMode(m);
     setStep("configure");
@@ -189,7 +208,7 @@ export function SetupScreen({ onStart, onStartOnline, savedGame, onResume }: Pro
       name,
       token: tokens[i] || "🦊",
     }));
-    onStart({ players: playersPayload, target: targetScore, deckChoice: datasetKey, blitz });
+    onStart({ ...rules, players: playersPayload });
   };
 
   return (
@@ -216,7 +235,7 @@ export function SetupScreen({ onStart, onStartOnline, savedGame, onResume }: Pro
               <button
                 id="resume-btn"
                 onClick={onResume}
-                className="panel !border-brass/60 w-full min-h-16 px-5 py-3 mb-3 text-center cursor-pointer active:scale-[0.97] transition-transform"
+                className="panel !border-brass/60 w-full min-h-16 px-5 py-3 text-center cursor-pointer active:scale-[0.97] transition-transform"
               >
                 <span className="block font-display text-lg font-bold text-brass-hi">
                   {strings.resumeGame}
@@ -229,6 +248,27 @@ export function SetupScreen({ onStart, onStartOnline, savedGame, onResume }: Pro
                 </span>
               </button>
             )}
+            <button
+              id="daily-btn"
+              onClick={() =>
+                onPlayDaily({
+                  name: names[0].trim() || strings.setupPlayerPlaceholder(1),
+                  token: tokens[0],
+                })
+              }
+              className="panel !border-brass/60 w-full min-h-16 px-5 py-3 mb-3 text-center cursor-pointer active:scale-[0.97] transition-transform"
+            >
+              <span className="block font-display text-lg font-bold text-brass-hi">
+                {strings.dailyTitle}
+              </span>
+              <span className="block text-sm text-parchment-dim wrap-anywhere">
+                {daily === null
+                  ? strings.dailyNew
+                  : daily.phase === "gameOver"
+                    ? strings.dailyDone(marksText(daily), daily.players[0].score)
+                    : strings.dailyUnderway}
+              </span>
+            </button>
             {(["solo", "multi", "online"] as Mode[]).map((m) => (
               <button
                 key={m}
@@ -375,21 +415,32 @@ export function SetupScreen({ onStart, onStartOnline, savedGame, onResume }: Pro
               </>
             )}
 
-            <h2 className="eyebrow text-parchment-dim mt-8 mb-2.5">
-              {strings.setupTargetScore}
-            </h2>
-            <div className="flex gap-2.5">
-              {TARGET_OPTIONS.map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTargetScore(t)}
-                  aria-pressed={targetScore === t}
-                  className={segClass(targetScore === t, "text-2xl")}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
+            {mode === "solo" ? (
+              <p className="mt-6 text-center text-parchment-dim">
+                {strings.soloRunIntro(RUN_LENGTH)}
+                {best !== null && (
+                  <strong className="block text-brass-hi">{strings.runBest(best)}</strong>
+                )}
+              </p>
+            ) : (
+              <>
+                <h2 className="eyebrow text-parchment-dim mt-8 mb-2.5">
+                  {strings.setupTargetScore}
+                </h2>
+                <div className="flex gap-2.5">
+                  {TARGET_OPTIONS.map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setTargetScore(t)}
+                      aria-pressed={targetScore === t}
+                      className={segClass(targetScore === t, "text-2xl")}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
 
             <h2 className="eyebrow text-parchment-dim mt-8 mb-2.5">
               {strings.setupDataset}

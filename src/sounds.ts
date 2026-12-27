@@ -82,14 +82,22 @@ export const sounds = {
   tap(): void {
     tone(180, 45, "sine", 0, 0.12);
   },
-  // Correct answer (warm two-note ding, vibrate 30ms)
-  correct(): void {
-    tone(880, 80, "sine", 0, 0.14);
-    tone(1320, 100, "sine", 60, 0.12);
+  // Correct answer (warm two-note ding, vibrate 30ms). Climbs a whole tone with
+  // each point in the pot, so the stakes can be heard.
+  correct(pot = 1): void {
+    const pitch = 2 ** (Math.min(pot - 1, 7) / 6);
+    tone(660 * pitch, 80, "sine", 0, 0.14);
+    tone(990 * pitch, 100, "sine", 60, 0.12);
     vibrate(30);
   },
   // Wrong answer (low thud, vibrate 60ms, 40ms pause, 60ms vibrate)
-  wrong(): void {
+  // A big pot falls down the stairs instead.
+  wrong(big = false): void {
+    if (big) {
+      [392, 330, 262, 196, 110].forEach((f, i) => tone(f, 190, "square", i * 110, 0.12));
+      vibrate([80, 50, 80, 50, 200]);
+      return;
+    }
     tone(200, 150, "square", 0, 0.12);
     tone(130, 200, "square", 80, 0.12);
     vibrate([60, 40, 60]);
@@ -105,7 +113,7 @@ export const sounds = {
     if (muted || count <= 0) return;
     for (let i = 0; i < count; i++) {
       const freq = 520 + i * 50;
-      const landingTime = i * 120 + 420;
+      const landingTime = i * 60 + 420;
       tone(freq, 40, "triangle", landingTime, 0.08);
       setTimeout(() => {
         vibrate(10);

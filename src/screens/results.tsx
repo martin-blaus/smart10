@@ -4,6 +4,7 @@ import type { GameState, PlayerStats } from "../types";
 import { strings } from "../i18n/strings";
 import { sounds } from "../sounds";
 import { pickAwards, type AwardKind } from "../game/awards";
+import { turningPoint, type TurningPoint } from "../game/story";
 
 // Timeouts read as misses alongside wrong answers in the results display.
 const misses = (stats: PlayerStats) => stats.wrong + stats.timeouts;
@@ -13,7 +14,14 @@ interface Props {
   onPlayAgainSame: () => void;
   onPlayAgainNew: () => void;
   isOnlineHost?: boolean;
+  bestBefore?: number | null; // solo: the record as this run began
 }
+
+const STORY: Record<TurningPoint["kind"], (name: string, points: number) => string> = {
+  comeback: strings.comeback,
+  loss: strings.biggestLoss,
+  round: strings.biggestRound,
+};
 
 const AWARD_TITLES: Record<AwardKind, string> = {
   streak: strings.awardStreak,
@@ -26,8 +34,14 @@ export function ResultsScreen({
   onPlayAgainSame,
   onPlayAgainNew,
   isOnlineHost,
+  bestBefore = null,
 }: Props) {
+  const isSolo = state.cardLimit !== null;
+  const newBest = isSolo && state.players[0].score > (bestBefore ?? 0);
+  const celebrate = !isSolo || newBest;
+
   useEffect(() => {
+    if (!celebrate) return;
     sounds.win();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     confetti({
@@ -36,9 +50,9 @@ export function ResultsScreen({
       origin: { y: 0.6 },
       colors: ["#e0af52", "#f3ead3", "#3f8a5b", "#c68f30", "#b1503c"],
     });
-  }, []);
+  }, [celebrate]);
 
-  const isSolo = state.players.length === 1;
+  const story = turningPoint(state);
   const ranked = state.players
     .map((p, i) => ({ p, i }))
     .sort((a, b) => b.p.score - a.p.score);
@@ -60,11 +74,21 @@ export function ResultsScreen({
           {isSolo ? strings.soloResultEyebrow : "Ganador"}
         </span>
         <h1 className="font-display text-4xl font-bold text-parchment">
-          {isSolo ? strings.soloResultTitle : strings.winnerTitle(winnerName)}
+          {newBest ? strings.soloNewBest : isSolo ? strings.soloResultTitle : strings.winnerTitle(winnerName)}
         </h1>
         {isSolo && (
           <p className="font-display text-2xl font-bold text-brass mt-3">
             {ranked[0].p.score} {strings.points}
+          </p>
+        )}
+        {isSolo && bestBefore !== null && (
+          <p className="text-parchment-dim mt-1">
+            {newBest ? strings.soloPreviousBest(bestBefore) : strings.soloBest(bestBefore)}
+          </p>
+        )}
+        {story && (
+          <p className="text-parchment-dim mt-3 max-w-xs mx-auto text-balance">
+            {STORY[story.kind](state.players[story.playerIndex].name, story.points)}
           </p>
         )}
       </div>

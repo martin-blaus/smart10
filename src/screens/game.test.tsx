@@ -2,7 +2,7 @@
 import { StrictMode, useReducer } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { ALL_CARDS, isChoiceCard } from "../../data";
+import { ALL_CARDS, isAnswerCard, isChoiceCard } from "../../data";
 import type { Card } from "../../data";
 import { initialState, reducer } from "../game/logic";
 import { strings } from "../i18n/strings";
@@ -13,6 +13,7 @@ import { GameScreen } from "./game";
 vi.mock("../components/card_voting", () => ({ CardVoting: () => null }));
 
 const boolCard = ALL_CARDS.find((c) => c.id === "orig-041")!; // ¿Es un número primo?
+const answerCard = ALL_CARDS.find(isAnswerCard)!;
 const choiceCard = ALL_CARDS.find(isChoiceCard)!;
 
 let state: GameState;
@@ -38,6 +39,7 @@ function play(card: Card, names: string[], blitz = false) {
       <Harness />
     </StrictMode>,
   );
+  act(() => void vi.advanceTimersByTime(450)); // the new-card guard
 }
 
 // One second at a time so chained timers get their renders in between.
@@ -142,4 +144,41 @@ it("announces how the game goes on from the round end", () => {
   atRoundEnd([11, 11]);
   expect(screen.getByText(strings.tiebreak)).toBeTruthy();
   expect(screen.getByText(strings.tiebreakNotice("Ana y Beto"))).toBeTruthy();
+});
+
+it("ignores a tap that lands as the card appears", () => {
+  play(boolCard, ["Ana"]);
+  cleanup();
+  const fresh = reducer(state, { type: "RESTART" });
+  const dispatch = vi.fn();
+  const dealt = reducer(fresh, {
+    type: "START_GAME",
+    players: [{ name: "Ana", token: "🦊" }],
+    targetScore: 15,
+    deck: [boolCard.id],
+    blitz: false,
+  });
+  render(<GameScreen state={dealt} dispatch={dispatch} onQuit={() => {}} />);
+  tap("43");
+  expect(dispatch).not.toHaveBeenCalled();
+});
+
+it("hides an open answer until the player asks for it", () => {
+  play(answerCard, ["Ana"]);
+  const { text, answer } = answerCard.options[0];
+  tap(text);
+  expect(screen.queryByText(answer, { exact: true })).toBeNull();
+  tap(strings.showAnswer);
+  expect(screen.getAllByText(answer, { exact: true }).length).toBeGreaterThan(0);
+  tap(strings.judgeCorrect);
+  act(() => void vi.advanceTimersByTime(300));
+  expect(state.players[0].pendingPoints).toBe(1);
+});
+
+it("shows the stakes on the plant button, without giving a turn away early", () => {
+  play(boolCard, ["Ana"]);
+  tap("43");
+  expect(screen.queryByText(strings.passWith(1))).toBeNull(); // peg still turning
+  wait(1);
+  expect(screen.getByText(strings.passWith(1))).toBeTruthy();
 });

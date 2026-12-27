@@ -84,7 +84,7 @@ After a tap the reducer moves to the next player at once, while the screen spend
 - **Remember the table.** Keep names, avatars and settings between games.
 - **Announce the ending.** Once someone reaches the target the button still says "Siguiente carta", and ties go to an extra card unannounced. Use "Ver ganador" and "¡Desempate!".
 
-## Phase 4: More fun (L)
+## Phase 4: More fun (L) — done, except item 7
 
 In order of value:
 

@@ -9,15 +9,25 @@ import {
   saveGame,
   type GameSetup,
 } from "./game/saved_game";
+import { dailyCardId, dayKey, loadDaily, saveDaily } from "./game/daily";
+import { bestRun, recordRun } from "./game/records";
+import { getSeenCards } from "./game/seen_cards";
 import { SetupScreen } from "./screens/setup";
 import { GameScreen } from "./screens/game";
 import { ResultsScreen } from "./screens/results";
+import { DailyResultScreen } from "./screens/daily_result";
 import { AdminReviewScreen } from "./screens/admin_review";
 import { useAuth } from "./hooks/useAuth";
 import { generateRoomCode, createRoom, joinRoom } from "./online/room";
 
 // Lazy load the online game components to preserve bundle size for offline players
 const OnlineGameContainer = React.lazy(() => import("./online/OnlineGameContainer"));
+
+// What the game on this device is: a normal one, or the day's card. The two are
+// kept apart, so playing the daily card never costs a game in progress.
+type Session =
+  | { kind: "local"; setup: GameSetup; bestBefore: number | null }
+  | { kind: "daily"; day: string };
 
 export default function App() {
   // Hidden admin card-review route. Rendered before anything else so it needs
@@ -43,27 +53,55 @@ function Game() {
   const [onlineError, setOnlineError] = useState<string | null>(null);
   const [joiningState, setJoiningState] = useState(false);
 
-  // What the current local game was started with: saved alongside it, and used
-  // to deal again. Null while no local game has been started or resumed.
-  const [setup, setSetup] = useState<GameSetup | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
 
   // Save after every move, so closing or reloading the app never loses a game.
   useEffect(() => {
-    if (!setup) return;
-    if (isUnderway(state)) saveGame({ state, setup });
-    else if (state.phase === "gameOver") clearSavedGame();
-  }, [state, setup]);
+    if (!session || state.phase === "setup") return;
+    if (session.kind === "daily") {
+      saveDaily(session.day, state);
+    } else if (isUnderway(state)) {
+      saveGame({ state, setup: session.setup });
+    } else {
+      clearSavedGame();
+      if (state.cardLimit !== null) recordRun(session.setup, state.players[0].score);
+    }
+  }, [state, session]);
 
-  const start = (next: GameSetup) => {
-    setSetup(next);
+  const openSession = (setup: GameSetup) =>
+    setSession({ kind: "local", setup, bestBefore: bestRun(setup) });
+
+  const start = (setup: GameSetup) => {
+    openSession(setup);
     dispatch({
       type: "START_GAME",
-      players: next.players,
-      targetScore: next.target,
-      deck: buildDeck(next.deckChoice),
-      blitz: next.blitz,
+      players: setup.players,
+      targetScore: setup.target,
+      deck: buildDeck(setup.deckChoice, undefined, getSeenCards()),
+      blitz: setup.blitz,
+      cardLimit: setup.cardLimit,
     });
   };
+
+  const playDaily = (player: { name: string; token: string }) => {
+    const day = dayKey(new Date());
+    const existing = loadDaily(day);
+    setSession({ kind: "daily", day });
+    dispatch(
+      existing
+        ? { type: "RESUME", state: existing }
+        : {
+            type: "START_GAME",
+            players: [player],
+            targetScore: 0,
+            deck: [dailyCardId(day)],
+            blitz: false,
+            cardLimit: 1,
+          },
+    );
+  };
+
+  const goHome = () => dispatch({ type: "RESTART" });
 
   const startOnline = async (
     action: "create" | "join",
@@ -149,9 +187,11 @@ function Game() {
           onStart={start}
           onStartOnline={startOnline}
           savedGame={saved?.state ?? null}
+          daily={loadDaily(dayKey(new Date()))}
+          onPlayDaily={playDaily}
           onResume={() => {
             if (!saved) return;
-            setSetup(saved.setup);
+            openSession(saved.setup);
             dispatch({ type: "RESUME", state: saved.state });
           }}
         />
@@ -160,11 +200,15 @@ function Game() {
   }
 
   if (state.phase === "gameOver") {
+    if (session?.kind === "daily") {
+      return <DailyResultScreen day={session.day} state={state} onBack={goHome} />;
+    }
     return (
       <ResultsScreen
         state={state}
-        onPlayAgainSame={() => setup && start(setup)}
-        onPlayAgainNew={() => dispatch({ type: "RESTART" })}
+        bestBefore={session?.bestBefore}
+        onPlayAgainSame={() => session && start(session.setup)}
+        onPlayAgainNew={goHome}
       />
     );
   }
@@ -174,8 +218,9 @@ function Game() {
       state={state}
       dispatch={dispatch}
       userId={uid}
-      onRestart={() => setup && start(setup)}
-      onQuit={() => dispatch({ type: "RESTART" })}
+      bestScore={session?.kind === "local" ? session.bestBefore : null}
+      onRestart={session?.kind === "local" ? () => start(session.setup) : undefined}
+      onQuit={goHome}
     />
   );
 }

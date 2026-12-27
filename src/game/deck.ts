@@ -16,17 +16,25 @@ export function shuffle<T>(items: readonly T[], rng: Rng = Math.random): T[] {
   return out;
 }
 
+// Seen cards are dealt in blocks of about this many, oldest block first, so
+// they come back late without always coming back in the same order.
+const SEEN_BLOCK = 10;
+
 // A shuffled list of the chosen dataset's card ids, ready for START_GAME.
+// `seen` (least recent first) go after every unseen card.
 export function buildDeck(
   deckChoice: DeckChoice = "original",
   rng: Rng = Math.random,
+  seen: readonly string[] = [],
 ): string[] {
   const cards = deckChoice === "all" ? ALL_CARDS : DATASETS[deckChoice];
   const overlay = getOverlay();
   const ids = cards
     .map((c) => c.id)
     .filter((id) => overlay.get(id)?.disabled !== true);
-  return shuffle(ids, rng);
+  const block = new Map(seen.map((id, i) => [id, Math.floor(i / SEEN_BLOCK)]));
+  // sort() is stable, so each block keeps its shuffled order.
+  return shuffle(ids, rng).sort((a, b) => (block.get(a) ?? -1) - (block.get(b) ?? -1));
 }
 
 const ALL_CARDS_MAPPED = ALL_CARDS;

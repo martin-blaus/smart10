@@ -1,6 +1,7 @@
 import { ref, set, get, update, onDisconnect, serverTimestamp } from "firebase/database";
 import { rtdb } from "../firebase/config";
 import { buildDeck, type DeckChoice } from "../game/deck";
+import { getSeenCards } from "../game/seen_cards";
 import { initialState, reducer } from "../game/logic";
 import type { GameState } from "../types";
 
@@ -198,7 +199,7 @@ export async function startOnlineGame(code: string, room: Room) {
       token: room.players[uid].token,
     })),
     targetScore: room.settings.targetScore,
-    deck: buildDeck(room.settings.deckChoice),
+    deck: buildDeck(room.settings.deckChoice, undefined, getSeenCards()),
     blitz: false,
   });
   await update(ref(rtdb, `rooms/${code}`), {
