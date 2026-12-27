@@ -1,227 +1,1006 @@
 {
   "cards": [
     {
-      "id": "arg-001",
-      "type": "answer",
+      "id": "arg-101",
       "category": "Geografía",
-      "question": "¿Cuál es la capital de cada provincia? (decila en voz alta)",
+      "question": "¿Esta ciudad es capital de provincia?",
       "options": [
-        { "text": "Entre Ríos", "answer": "Paraná" },
-        { "text": "Chubut", "answer": "Rawson" },
-        { "text": "Misiones", "answer": "Posadas" },
-        { "text": "Santa Cruz", "answer": "Río Gallegos" },
-        { "text": "Chaco", "answer": "Resistencia" },
-        { "text": "La Pampa", "answer": "Santa Rosa" },
-        { "text": "Río Negro", "answer": "Viedma" },
-        { "text": "Tierra del Fuego", "answer": "Ushuaia" },
-        { "text": "Buenos Aires", "answer": "La Plata" },
-        { "text": "Jujuy", "answer": "San Salvador de Jujuy" }
+        {
+          "text": "Paraná",
+          "correct": true
+        },
+        {
+          "text": "Mar del Plata",
+          "correct": false,
+          "info": "La capital bonaerense es La Plata"
+        },
+        {
+          "text": "Rawson",
+          "correct": true
+        },
+        {
+          "text": "Bariloche",
+          "correct": false,
+          "info": "La capital rionegrina es Viedma"
+        },
+        {
+          "text": "Resistencia",
+          "correct": true
+        },
+        {
+          "text": "Rosario",
+          "correct": false,
+          "info": "La capital santafesina es Santa Fe"
+        },
+        {
+          "text": "Ushuaia",
+          "correct": true
+        },
+        {
+          "text": "Río Gallegos",
+          "correct": true
+        },
+        {
+          "text": "Comodoro Rivadavia",
+          "correct": false
+        },
+        {
+          "text": "Santa Rosa",
+          "correct": true
+        }
       ]
     },
     {
-      "id": "arg-002",
-      "type": "answer",
-      "category": "Geografía",
-      "question": "¿En qué provincia está cada lugar?",
+      "id": "arg-102",
+      "category": "Cultura general",
+      "question": "¿Es cierto que...?",
       "options": [
-        { "text": "Cataratas del Iguazú", "answer": "Misiones" },
-        { "text": "Glaciar Perito Moreno", "answer": "Santa Cruz" },
-        { "text": "Cerro Aconcagua", "answer": "Mendoza" },
-        { "text": "Quebrada de Humahuaca", "answer": "Jujuy" },
-        { "text": "San Carlos de Bariloche", "answer": "Río Negro" },
-        { "text": "Península Valdés", "answer": "Chubut" },
-        { "text": "Talampaya", "answer": "La Rioja" },
-        { "text": "Esteros del Iberá", "answer": "Corrientes" },
-        { "text": "Ischigualasto (Valle de la Luna)", "answer": "San Juan" },
-        { "text": "Mar del Plata", "answer": "Buenos Aires" }
+        {
+          "text": "Argentina tiene 23 provincias",
+          "correct": true,
+          "info": "Más la Ciudad Autónoma de Buenos Aires"
+        },
+        {
+          "text": "La Antártida Argentina forma parte de Tierra del Fuego",
+          "correct": true
+        },
+        {
+          "text": "El Aconcagua es el cerro más alto de América",
+          "correct": true,
+          "info": "6.961 metros"
+        },
+        {
+          "text": "Argentina limita con cinco países",
+          "correct": true,
+          "info": "Chile, Bolivia, Paraguay, Brasil y Uruguay"
+        },
+        {
+          "text": "El Riachuelo desemboca en el río Paraná",
+          "correct": false,
+          "info": "Desemboca en el Río de la Plata"
+        },
+        {
+          "text": "Buenos Aires fue fundada dos veces",
+          "correct": true,
+          "info": "1536 y 1580"
+        },
+        {
+          "text": "El Himno Nacional se aprobó en 1810",
+          "correct": false,
+          "info": "Fue en 1813"
+        },
+        {
+          "text": "La bandera argentina fue creada por San Martín",
+          "correct": false,
+          "info": "Fue Manuel Belgrano"
+        },
+        {
+          "text": "Ushuaia es la ciudad más austral del mundo",
+          "correct": false,
+          "info": "Puerto Williams, en Chile, está más al sur"
+        },
+        {
+          "text": "El primer subte de Latinoamérica se inauguró en Buenos Aires",
+          "correct": true,
+          "info": "1913"
+        }
       ]
     },
     {
-      "id": "arg-003",
-      "type": "answer",
+      "id": "arg-103",
+      "category": "Ciencia",
+      "question": "¿Es un invento argentino?",
+      "options": [
+        {
+          "text": "La birome",
+          "correct": true,
+          "info": "Ladislao Biro, 1938"
+        },
+        {
+          "text": "El colectivo",
+          "correct": true,
+          "info": "Buenos Aires, 1928"
+        },
+        {
+          "text": "El bypass coronario",
+          "correct": true,
+          "info": "René Favaloro, 1967"
+        },
+        {
+          "text": "La huella dactilar como sistema de identificación",
+          "correct": true,
+          "info": "Juan Vucetich, 1892"
+        },
+        {
+          "text": "El semáforo",
+          "correct": false
+        },
+        {
+          "text": "La jeringa descartable",
+          "correct": true,
+          "info": "Carlos Arcusin, 1989"
+        },
+        {
+          "text": "La transfusión de sangre con anticoagulante",
+          "correct": true,
+          "info": "Luis Agote, 1914"
+        },
+        {
+          "text": "El código de barras",
+          "correct": false
+        },
+        {
+          "text": "La televisión color",
+          "correct": false
+        },
+        {
+          "text": "El helicóptero",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "arg-104",
       "category": "Fútbol",
-      "question": "¿De qué club argentino surgió cada futbolista? ",
+      "question": "¿Jugó alguna vez en la Selección Argentina mayor?",
       "options": [
-        { "text": "Diego Maradona", "answer": "Argentinos Juniors" },
-        { "text": "Lionel Messi", "answer": "Newell's Old Boys" },
-        { "text": "Ángel Di María", "answer": "Rosario Central" },
-        { "text": "Sergio Agüero", "answer": "Independiente" },
-        { "text": "Juan Román Riquelme", "answer": "Boca Juniors" },
-        { "text": "Alfredo Di Stéfano", "answer": "River Plate" },
-        { "text": "Mario Kempes", "answer": "Instituto (Córdoba)" },
-        { "text": "Carlos Tevez", "answer": "Boca Juniors" },
-        { "text": "Gabriel Batistuta", "answer": "Newell's Old Boys" },
-        { "text": "Javier Saviola", "answer": "River Plate" }
+        {
+          "text": "Lionel Messi",
+          "correct": true
+        },
+        {
+          "text": "Juan Román Riquelme",
+          "correct": true
+        },
+        {
+          "text": "Carlos Tevez",
+          "correct": true
+        },
+        {
+          "text": "Alfredo Di Stéfano",
+          "correct": true,
+          "info": "Jugó para Argentina, Colombia y España"
+        },
+        {
+          "text": "Jorge Valdano",
+          "correct": true
+        },
+        {
+          "text": "Mauro Camoranesi",
+          "correct": false,
+          "info": "Nació en Tandil, pero fue campeón del mundo con Italia"
+        },
+        {
+          "text": "Claudio Caniggia",
+          "correct": true
+        },
+        {
+          "text": "Enzo Francescoli",
+          "correct": false,
+          "info": "Ídolo de River, pero uruguayo"
+        },
+        {
+          "text": "Ariel Ortega",
+          "correct": true
+        },
+        {
+          "text": "Ronaldinho",
+          "correct": false
+        }
       ]
     },
     {
-      "id": "arg-004",
-      "type": "answer",
+      "id": "arg-105",
+      "type": "choice",
+      "category": "Geografía",
+      "question": "¿Esta provincia es del Norte, de la Patagonia o de la región pampeana?",
+      "labels": [
+        "Norte",
+        "Patagonia",
+        "Pampeana"
+      ],
+      "options": [
+        {
+          "text": "Jujuy",
+          "label": "Norte"
+        },
+        {
+          "text": "Neuquén",
+          "label": "Patagonia"
+        },
+        {
+          "text": "Buenos Aires",
+          "label": "Pampeana"
+        },
+        {
+          "text": "Chubut",
+          "label": "Patagonia"
+        },
+        {
+          "text": "Formosa",
+          "label": "Norte"
+        },
+        {
+          "text": "Santa Fe",
+          "label": "Pampeana"
+        },
+        {
+          "text": "Salta",
+          "label": "Norte"
+        },
+        {
+          "text": "Santa Cruz",
+          "label": "Patagonia"
+        },
+        {
+          "text": "Tucumán",
+          "label": "Norte"
+        },
+        {
+          "text": "Córdoba",
+          "label": "Pampeana"
+        }
+      ]
+    },
+    {
+      "id": "arg-106",
+      "type": "choice",
+      "category": "Fútbol",
+      "question": "¿Este club es de Buenos Aires, de Rosario o de Córdoba?",
+      "labels": [
+        "Buenos Aires",
+        "Rosario",
+        "Córdoba"
+      ],
+      "options": [
+        {
+          "text": "Boca Juniors",
+          "label": "Buenos Aires"
+        },
+        {
+          "text": "Newell's Old Boys",
+          "label": "Rosario"
+        },
+        {
+          "text": "Talleres",
+          "label": "Córdoba"
+        },
+        {
+          "text": "River Plate",
+          "label": "Buenos Aires"
+        },
+        {
+          "text": "Rosario Central",
+          "label": "Rosario"
+        },
+        {
+          "text": "Belgrano",
+          "label": "Córdoba"
+        },
+        {
+          "text": "San Lorenzo",
+          "label": "Buenos Aires"
+        },
+        {
+          "text": "Instituto",
+          "label": "Córdoba"
+        },
+        {
+          "text": "Vélez Sarsfield",
+          "label": "Buenos Aires"
+        },
+        {
+          "text": "Argentinos Juniors",
+          "label": "Buenos Aires"
+        }
+      ]
+    },
+    {
+      "id": "arg-107",
+      "type": "choice",
       "category": "Música",
-      "question": "¿A qué artista o banda pertenece cada canción?",
+      "question": "¿Es un tango, una canción de rock nacional o una cumbia?",
+      "labels": [
+        "Tango",
+        "Rock nacional",
+        "Cumbia"
+      ],
       "options": [
-        { "text": "De música ligera", "answer": "Soda Stereo" },
-        { "text": "Matador", "answer": "Los Fabulosos Cadillacs" },
         {
-          "text": "Seguir viviendo sin tu amor",
-          "answer": "Luis Alberto Spinetta"
-        },
-        { "text": "Mil horas", "answer": "Los Abuelos de la Nada" },
-        { "text": "La balsa", "answer": "Los Gatos" },
-        { "text": "Demoliendo hoteles", "answer": "Charly García" },
-        { "text": "Crimen", "answer": "Gustavo Cerati" },
-        {
-          "text": "Ji ji ji",
-          "answer": "Patricio Rey y sus Redonditos de Ricota"
+          "text": "Cambalache",
+          "label": "Tango"
         },
         {
-          "text": "Loco (tu forma de ser)",
-          "answer": "Los Auténticos Decadentes"
+          "text": "De música ligera",
+          "label": "Rock nacional"
         },
-        { "text": "Rasguña las piedras", "answer": "Sui Generis" }
+        {
+          "text": "El bombón asesino",
+          "label": "Cumbia"
+        },
+        {
+          "text": "Volver",
+          "label": "Tango"
+        },
+        {
+          "text": "Mi enfermedad",
+          "label": "Rock nacional"
+        },
+        {
+          "text": "La cumbia de los trapos",
+          "label": "Cumbia"
+        },
+        {
+          "text": "El día que me quieras",
+          "label": "Tango"
+        },
+        {
+          "text": "Seminare",
+          "label": "Rock nacional"
+        },
+        {
+          "text": "Uno",
+          "label": "Tango"
+        },
+        {
+          "text": "Sólo le pido a Dios",
+          "label": "Rock nacional"
+        }
       ]
     },
     {
-      "id": "arg-005",
+      "id": "arg-108",
+      "type": "answer",
+      "category": "Geografía",
+      "question": "Ordena estas provincias por superficie (1º la más grande)",
+      "options": [
+        {
+          "text": "Buenos Aires",
+          "answer": "1",
+          "info": "307.571 km²"
+        },
+        {
+          "text": "Santa Cruz",
+          "answer": "2"
+        },
+        {
+          "text": "Chubut",
+          "answer": "3"
+        },
+        {
+          "text": "Río Negro",
+          "answer": "4"
+        },
+        {
+          "text": "Córdoba",
+          "answer": "5"
+        },
+        {
+          "text": "Salta",
+          "answer": "6"
+        },
+        {
+          "text": "Mendoza",
+          "answer": "7"
+        },
+        {
+          "text": "La Pampa",
+          "answer": "8"
+        },
+        {
+          "text": "Chaco",
+          "answer": "9"
+        },
+        {
+          "text": "Tucumán",
+          "answer": "10",
+          "info": "22.524 km², la más chica del país"
+        }
+      ]
+    },
+    {
+      "id": "arg-109",
       "type": "answer",
       "category": "Historia",
-      "question": "¿En qué año ocurrió cada hecho?",
+      "question": "Ordena cronológicamente estos hechos (1º el más antiguo)",
       "options": [
-        { "text": "Revolución de Mayo", "answer": "1810" },
-        { "text": "Declaración de la Independencia", "answer": "1816" },
-        { "text": "Cruce de los Andes", "answer": "1817" },
-        { "text": "Perón asume su primera presidencia", "answer": "1946" },
         {
-          "text": "Derrocamiento de Perón (Revolución Libertadora)",
-          "answer": "1955"
+          "text": "Primera fundación de Buenos Aires",
+          "answer": "1",
+          "info": "1536"
         },
-        { "text": "Golpe que inició la última dictadura", "answer": "1976" },
-        { "text": "Guerra de Malvinas", "answer": "1982" },
-        { "text": "Vuelta a la democracia (asume Alfonsín)", "answer": "1983" },
-        { "text": "Crisis del 'que se vayan todos'", "answer": "2001" },
-        { "text": "Argentina campeona del mundo en Qatar", "answer": "2022" }
+        {
+          "text": "Invasiones Inglesas",
+          "answer": "2",
+          "info": "1806"
+        },
+        {
+          "text": "Revolución de Mayo",
+          "answer": "3",
+          "info": "1810"
+        },
+        {
+          "text": "Declaración de la Independencia",
+          "answer": "4",
+          "info": "1816"
+        },
+        {
+          "text": "Batalla de Caseros",
+          "answer": "5",
+          "info": "1852"
+        },
+        {
+          "text": "Ley Sáenz Peña del voto secreto",
+          "answer": "6",
+          "info": "1912"
+        },
+        {
+          "text": "Primer voto femenino",
+          "answer": "7",
+          "info": "1951"
+        },
+        {
+          "text": "Golpe que derrocó a Perón",
+          "answer": "8",
+          "info": "1955"
+        },
+        {
+          "text": "Guerra de Malvinas",
+          "answer": "9",
+          "info": "1982"
+        },
+        {
+          "text": "Vuelta de la democracia",
+          "answer": "10",
+          "info": "1983"
+        }
       ]
     },
     {
-      "id": "arg-006",
+      "id": "arg-110",
+      "type": "answer",
+      "category": "Cultura general",
+      "question": "Número de...",
+      "options": [
+        {
+          "text": "Provincias que tiene Argentina",
+          "answer": "23"
+        },
+        {
+          "text": "Rayos que tiene el Sol de Mayo de la bandera",
+          "answer": "32"
+        },
+        {
+          "text": "Mundiales de fútbol ganados por Argentina",
+          "answer": "3"
+        },
+        {
+          "text": "Premios Nobel argentinos",
+          "answer": "5"
+        },
+        {
+          "text": "Botones que tiene un bandoneón",
+          "answer": "71"
+        },
+        {
+          "text": "Escalones que tiene el Obelisco",
+          "answer": "206"
+        },
+        {
+          "text": "Presidentes que tuvo Argentina entre el 20 y el 31 de diciembre de 2001",
+          "answer": "5"
+        },
+        {
+          "text": "Partidos que tiene la provincia de Buenos Aires",
+          "answer": "135"
+        },
+        {
+          "text": "Copas Libertadores ganadas por Independiente",
+          "answer": "7"
+        },
+        {
+          "text": "Años que duró la última dictadura militar",
+          "answer": "7"
+        }
+      ]
+    },
+    {
+      "id": "arg-111",
+      "type": "answer",
+      "category": "Geografía",
+      "question": "¿A cuántos kilómetros de Buenos Aires está cada ciudad? (vale ±150 km)",
+      "options": [
+        {
+          "text": "La Plata",
+          "answer": "60"
+        },
+        {
+          "text": "Rosario",
+          "answer": "300"
+        },
+        {
+          "text": "Mar del Plata",
+          "answer": "400"
+        },
+        {
+          "text": "Santa Fe",
+          "answer": "480"
+        },
+        {
+          "text": "Córdoba",
+          "answer": "700"
+        },
+        {
+          "text": "Mendoza",
+          "answer": "1.050"
+        },
+        {
+          "text": "Puerto Iguazú",
+          "answer": "1.300"
+        },
+        {
+          "text": "Salta",
+          "answer": "1.500"
+        },
+        {
+          "text": "Bariloche",
+          "answer": "1.600"
+        },
+        {
+          "text": "Ushuaia",
+          "answer": "3.000"
+        }
+      ]
+    },
+    {
+      "id": "arg-112",
+      "type": "answer",
+      "category": "Historia",
+      "question": "¿En qué año ocurrió...?",
+      "options": [
+        {
+          "text": "La Revolución de Mayo",
+          "answer": "1810"
+        },
+        {
+          "text": "La Declaración de la Independencia",
+          "answer": "1816"
+        },
+        {
+          "text": "La fundación de la ciudad de La Plata",
+          "answer": "1882"
+        },
+        {
+          "text": "La sanción del voto femenino",
+          "answer": "1947"
+        },
+        {
+          "text": "El Cordobazo",
+          "answer": "1969"
+        },
+        {
+          "text": "El primer Mundial ganado por Argentina",
+          "answer": "1978"
+        },
+        {
+          "text": "La Guerra de Malvinas",
+          "answer": "1982"
+        },
+        {
+          "text": "El regreso de la democracia",
+          "answer": "1983"
+        },
+        {
+          "text": "La crisis del corralito",
+          "answer": "2001"
+        },
+        {
+          "text": "El Mundial ganado en Qatar",
+          "answer": "2022"
+        }
+      ]
+    },
+    {
+      "id": "arg-113",
+      "type": "answer",
+      "category": "Geografía",
+      "question": "¿Cuál es la capital de cada provincia?",
+      "options": [
+        {
+          "text": "Entre Ríos",
+          "answer": "Paraná"
+        },
+        {
+          "text": "Chubut",
+          "answer": "Rawson"
+        },
+        {
+          "text": "Misiones",
+          "answer": "Posadas"
+        },
+        {
+          "text": "Santa Cruz",
+          "answer": "Río Gallegos"
+        },
+        {
+          "text": "Chaco",
+          "answer": "Resistencia"
+        },
+        {
+          "text": "La Pampa",
+          "answer": "Santa Rosa"
+        },
+        {
+          "text": "Río Negro",
+          "answer": "Viedma"
+        },
+        {
+          "text": "Tierra del Fuego",
+          "answer": "Ushuaia"
+        },
+        {
+          "text": "Buenos Aires",
+          "answer": "La Plata"
+        },
+        {
+          "text": "Corrientes",
+          "answer": "Corrientes"
+        }
+      ]
+    },
+    {
+      "id": "arg-114",
       "type": "answer",
       "category": "Literatura",
-      "question": "¿Quién escribió cada obra?",
+      "question": "¿Quién escribió...?",
       "options": [
-        { "text": "El Aleph", "answer": "Jorge Luis Borges" },
-        { "text": "Rayuela", "answer": "Julio Cortázar" },
-        { "text": "Martín Fierro", "answer": "José Hernández" },
-        { "text": "El túnel", "answer": "Ernesto Sabato" },
-        { "text": "Facundo", "answer": "Domingo F. Sarmiento" },
-        { "text": "Don Segundo Sombra", "answer": "Ricardo Güiraldes" },
         {
-          "text": "Cuentos de amor, de locura y de muerte",
-          "answer": "Horacio Quiroga"
+          "text": "Martín Fierro",
+          "answer": "José Hernández"
         },
-        { "text": "Adán Buenosayres", "answer": "Leopoldo Marechal" },
-        { "text": "Boquitas pintadas", "answer": "Manuel Puig" },
-        { "text": "La invención de Morel", "answer": "Adolfo Bioy Casares" }
+        {
+          "text": "El Aleph",
+          "answer": "Jorge Luis Borges"
+        },
+        {
+          "text": "Rayuela",
+          "answer": "Julio Cortázar"
+        },
+        {
+          "text": "Don Segundo Sombra",
+          "answer": "Ricardo Güiraldes"
+        },
+        {
+          "text": "Boquitas pintadas",
+          "answer": "Manuel Puig"
+        },
+        {
+          "text": "Operación Masacre",
+          "answer": "Rodolfo Walsh"
+        },
+        {
+          "text": "Sobre héroes y tumbas",
+          "answer": "Ernesto Sabato"
+        },
+        {
+          "text": "Mafalda",
+          "answer": "Quino"
+        },
+        {
+          "text": "Las aventuras de la China Iron",
+          "answer": "Gabriela Cabezón Cámara"
+        },
+        {
+          "text": "El matadero",
+          "answer": "Esteban Echeverría"
+        }
       ]
     },
     {
-      "id": "arg-007",
+      "id": "arg-115",
       "type": "answer",
-      "category": "Ciencia",
-      "question": "¿Por qué se destacó cada argentino? ",
+      "category": "Música",
+      "question": "¿De qué banda o artista es esta canción?",
       "options": [
-        { "text": "Bernardo Houssay", "answer": "Premio Nobel de Medicina" },
-        { "text": "Luis Federico Leloir", "answer": "Premio Nobel de Química" },
-        { "text": "César Milstein", "answer": "Premio Nobel de Medicina" },
-        { "text": "René Favaloro", "answer": "Creó el bypass coronario" },
-        { "text": "Adolfo Pérez Esquivel", "answer": "Premio Nobel de la Paz" },
-        { "text": "Carlos Saavedra Lamas", "answer": "Premio Nobel de la Paz" },
         {
-          "text": "Juan Vucetich",
-          "answer": "La identificación por huellas dactilares"
+          "text": "De música ligera",
+          "answer": "Soda Stereo"
         },
         {
-          "text": "Domingo Liotta",
-          "answer": "Desarrolló el corazón artificial"
+          "text": "Seminare",
+          "answer": "Serú Girán"
         },
-        { "text": "Florentino Ameghino", "answer": "Paleontología" },
-        { "text": "Luis Agote", "answer": "Transfusión de sangre conservada" }
+        {
+          "text": "Flaca",
+          "answer": "Andrés Calamaro"
+        },
+        {
+          "text": "Sólo le pido a Dios",
+          "answer": "León Gieco"
+        },
+        {
+          "text": "La balsa",
+          "answer": "Los Gatos"
+        },
+        {
+          "text": "El anillo del Capitán Beto",
+          "answer": "Invisible"
+        },
+        {
+          "text": "Matador",
+          "answer": "Los Fabulosos Cadillacs"
+        },
+        {
+          "text": "Persiana americana",
+          "answer": "Soda Stereo"
+        },
+        {
+          "text": "Demoliendo hoteles",
+          "answer": "Charly García"
+        },
+        {
+          "text": "Mariposa tecknicolor",
+          "answer": "Fito Páez"
+        }
       ]
     },
     {
-      "id": "arg-008",
+      "id": "arg-116",
+      "type": "answer",
+      "category": "Lengua",
+      "question": "¿Qué significa esta palabra del lunfardo?",
+      "options": [
+        {
+          "text": "Laburo",
+          "answer": "Trabajo"
+        },
+        {
+          "text": "Mina",
+          "answer": "Mujer"
+        },
+        {
+          "text": "Guita",
+          "answer": "Dinero"
+        },
+        {
+          "text": "Bondi",
+          "answer": "Colectivo"
+        },
+        {
+          "text": "Fiaca",
+          "answer": "Pereza"
+        },
+        {
+          "text": "Chamuyo",
+          "answer": "Charla para convencer"
+        },
+        {
+          "text": "Quilombo",
+          "answer": "Desorden"
+        },
+        {
+          "text": "Otario",
+          "answer": "Tonto"
+        },
+        {
+          "text": "Yeta",
+          "answer": "Mala suerte"
+        },
+        {
+          "text": "Gil",
+          "answer": "Tonto"
+        }
+      ]
+    },
+    {
+      "id": "arg-117",
+      "type": "answer",
+      "category": "Geografía",
+      "question": "¿En qué provincia está...?",
+      "options": [
+        {
+          "text": "Las Cataratas del Iguazú",
+          "answer": "Misiones"
+        },
+        {
+          "text": "El glaciar Perito Moreno",
+          "answer": "Santa Cruz"
+        },
+        {
+          "text": "Bariloche",
+          "answer": "Río Negro"
+        },
+        {
+          "text": "La Quebrada de Humahuaca",
+          "answer": "Jujuy"
+        },
+        {
+          "text": "El Aconcagua",
+          "answer": "Mendoza"
+        },
+        {
+          "text": "Las Termas de Río Hondo",
+          "answer": "Santiago del Estero"
+        },
+        {
+          "text": "El Tren a las Nubes",
+          "answer": "Salta"
+        },
+        {
+          "text": "La Península Valdés",
+          "answer": "Chubut"
+        },
+        {
+          "text": "Los Esteros del Iberá",
+          "answer": "Corrientes"
+        },
+        {
+          "text": "El Parque Nacional Talampaya",
+          "answer": "La Rioja"
+        }
+      ]
+    },
+    {
+      "id": "arg-118",
       "type": "answer",
       "category": "Personajes",
-      "question": "¿En qué provincia nació cada personaje?",
+      "question": "¿Por qué se destacó cada uno?",
       "options": [
-        { "text": "Lionel Messi", "answer": "Santa Fe" },
-        { "text": "Ernesto \"Che\" Guevara", "answer": "Santa Fe" },
-        { "text": "Eva Perón", "answer": "Buenos Aires" },
-        { "text": "Mercedes Sosa", "answer": "Tucumán" },
-        { "text": "Papa Francisco", "answer": "Ciudad de Buenos Aires" },
-        { "text": "Juan Manuel Fangio", "answer": "Buenos Aires" },
-        { "text": "José de San Martín", "answer": "Corrientes" },
-        { "text": "Facundo Quiroga", "answer": "La Rioja" },
-        { "text": "Manuel Belgrano", "answer": "Ciudad de Buenos Aires" },
-        { "text": "Diego Maradona", "answer": "Buenos Aires" }
+        {
+          "text": "René Favaloro",
+          "answer": "El bypass coronario"
+        },
+        {
+          "text": "Luis Federico Leloir",
+          "answer": "Premio Nobel de Química"
+        },
+        {
+          "text": "Bernardo Houssay",
+          "answer": "Premio Nobel de Medicina"
+        },
+        {
+          "text": "Cecilia Grierson",
+          "answer": "Fue la primera médica argentina"
+        },
+        {
+          "text": "Juana Azurduy",
+          "answer": "Peleó en la guerra de la independencia"
+        },
+        {
+          "text": "Alicia Moreau de Justo",
+          "answer": "Luchó por el voto femenino"
+        },
+        {
+          "text": "Quino",
+          "answer": "Creó a Mafalda"
+        },
+        {
+          "text": "Ladislao Biro",
+          "answer": "Inventó la birome"
+        },
+        {
+          "text": "Julio Bocca",
+          "answer": "La danza"
+        },
+        {
+          "text": "Gabriela Sabatini",
+          "answer": "El tenis"
+        }
       ]
     },
     {
-      "id": "arg-009",
+      "id": "arg-119",
       "type": "answer",
-      "category": "Deportes",
-      "question": "¿En qué deporte se destacó cada uno? ",
+      "category": "Cine",
+      "question": "¿Quién dirigió esta película argentina?",
       "options": [
-        { "text": "Guillermo Vilas", "answer": "Tenis" },
-        { "text": "Gabriela Sabatini", "answer": "Tenis" },
-        { "text": "Manu Ginóbili", "answer": "Básquet" },
-        { "text": "Luciana Aymar", "answer": "Hockey sobre césped" },
-        { "text": "Juan Manuel Fangio", "answer": "Automovilismo" },
-        { "text": "Carlos Monzón", "answer": "Boxeo" },
-        { "text": "Paula Pareto", "answer": "Judo" },
-        { "text": "Juan Martín del Potro", "answer": "Tenis" },
-        { "text": "José Meolans", "answer": "Natación" },
-        { "text": "Delfo Cabrera", "answer": "Atletismo (maratón)" }
+        {
+          "text": "El secreto de sus ojos",
+          "answer": "Juan José Campanella"
+        },
+        {
+          "text": "Nueve reinas",
+          "answer": "Fabián Bielinsky"
+        },
+        {
+          "text": "Relatos salvajes",
+          "answer": "Damián Szifron"
+        },
+        {
+          "text": "La historia oficial",
+          "answer": "Luis Puenzo"
+        },
+        {
+          "text": "El hijo de la novia",
+          "answer": "Juan José Campanella"
+        },
+        {
+          "text": "Argentina, 1985",
+          "answer": "Santiago Mitre"
+        },
+        {
+          "text": "La ciénaga",
+          "answer": "Lucrecia Martel"
+        },
+        {
+          "text": "El clan",
+          "answer": "Pablo Trapero"
+        },
+        {
+          "text": "Un cuento chino",
+          "answer": "Sebastián Borensztein"
+        },
+        {
+          "text": "Esperando la carroza",
+          "answer": "Alejandro Doria"
+        }
       ]
     },
     {
-      "id": "arg-010",
+      "id": "arg-120",
       "type": "answer",
-      "category": "Próceres",
-      "question": "¿Qué rol cumplió cada prócer? ",
+      "category": "Comida y bebida",
+      "question": "¿De qué provincia es típico este plato o producto?",
       "options": [
-        { "text": "Manuel Belgrano", "answer": "Creó la bandera" },
         {
-          "text": "José de San Martín",
-          "answer": "Libertador; cruzó los Andes"
+          "text": "El vino Malbec",
+          "answer": "Mendoza"
         },
         {
-          "text": "Domingo F. Sarmiento",
-          "answer": "Impulsó la educación pública"
+          "text": "La yerba mate",
+          "answer": "Misiones"
         },
         {
-          "text": "Bernardino Rivadavia",
-          "answer": "Primer presidente argentino"
+          "text": "Las empanadas de carne cortada a cuchillo",
+          "answer": "Tucumán"
         },
         {
-          "text": "Juan Manuel de Rosas",
-          "answer": "Gobernador de Buenos Aires"
-        },
-        { "text": "Bartolomé Mitre", "answer": "Presidente e historiador" },
-        {
-          "text": "Mariano Moreno",
-          "answer": "Secretario de la Primera Junta"
+          "text": "La torta negra galesa",
+          "answer": "Chubut"
         },
         {
-          "text": "Cornelio Saavedra",
-          "answer": "Presidente de la Primera Junta"
+          "text": "El alfajor marplatense",
+          "answer": "Buenos Aires"
         },
         {
-          "text": "Juan Bautista Alberdi",
-          "answer": "Inspiró la Constitución de 1853"
+          "text": "El dulce de cayote",
+          "answer": "Jujuy"
         },
         {
-          "text": "Justo José de Urquiza",
-          "answer": "Venció a Rosas en Caseros"
+          "text": "El vino torrontés",
+          "answer": "Salta"
+        },
+        {
+          "text": "El azúcar de caña",
+          "answer": "Tucumán"
+        },
+        {
+          "text": "El chipá",
+          "answer": "Corrientes"
+        },
+        {
+          "text": "El cordero patagónico",
+          "answer": "Santa Cruz"
         }
       ]
     }

@@ -5,8 +5,9 @@ import type { GameState, Player, RoundStatus } from "../types";
 
 // Decouple the reducer tests from shipped datasets: getCard returns fixtures so
 // these tests stay valid no matter which cards ship. "card-011" resolves to an
-// answer card; any other id resolves to a boolean card whose correct options
-// are indexes 0,1,4,5,7,9 (matching CORRECT/WRONG and the reveal assertions).
+// answer card; "card-choice" resolves to a choice card labelled A/B (even
+// indexes are "A"); any other id resolves to a boolean card whose correct
+// options are indexes 0,1,4,5,7,9 (matching CORRECT/WRONG and the reveals).
 vi.mock("./deck", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./deck")>();
   const boolCard = {
@@ -29,9 +30,21 @@ vi.mock("./deck", async (importOriginal) => {
       answer: `a${i}`,
     })),
   };
+  const choiceCard = {
+    id: "cho",
+    type: "choice" as const,
+    category: "Test",
+    question: "?",
+    labels: ["A", "B"],
+    options: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => ({
+      text: `c${i}`,
+      label: i % 2 === 0 ? "A" : "B",
+    })),
+  };
   return {
     ...actual,
-    getCard: (id: string | null) => (id === "card-011" ? answerCard : boolCard),
+    getCard: (id: string | null) =>
+      id === "card-011" ? answerCard : id === "card-choice" ? choiceCard : boolCard,
   };
 });
 
@@ -280,7 +293,7 @@ describe("answer cards (self-judged)", () => {
       optionIndex: 3,
     });
     expect(s.revealedOptions).toEqual([3]);
-    expect(s.judgingOptionIndex).toBe(3);
+    expect(s.pendingOptionIndex).toBe(3);
     expect(s.players[0].pendingPoints).toBe(0);
     expect(s.players[0].roundStatus).toBe("active");
     expect(s.currentPlayerIndex).toBe(0); // turn has not advanced
@@ -290,7 +303,7 @@ describe("answer cards (self-judged)", () => {
   it("blocks TAP_OPTION, PASS and TIME_OUT while a verdict is pending", () => {
     const start = answering([player("A"), player("B")], {
       revealedOptions: [3],
-      judgingOptionIndex: 3,
+      pendingOptionIndex: 3,
     });
     expect(reducer(start, { type: "TAP_OPTION", optionIndex: 5 })).toBe(start);
     expect(reducer(start, { type: "PASS" })).toBe(start);
@@ -300,12 +313,12 @@ describe("answer cards (self-judged)", () => {
   it("JUDGE_ANSWER correct adds a pending point, records the verdict, advances", () => {
     const start = answering([player("A"), player("B")], {
       revealedOptions: [3],
-      judgingOptionIndex: 3,
+      pendingOptionIndex: 3,
     });
     const s = reducer(start, { type: "JUDGE_ANSWER", correct: true });
     expect(s.players[0].pendingPoints).toBe(1);
     expect(s.players[0].roundStatus).toBe("active");
-    expect(s.judgingOptionIndex).toBeNull();
+    expect(s.pendingOptionIndex).toBeNull();
     expect(s.optionVerdicts).toEqual({ 3: true });
     expect(s.currentPlayerIndex).toBe(1);
     expect(s.players[0].stats).toMatchObject({ correct: 1, currentStreak: 1, bestStreak: 1 });
@@ -314,7 +327,7 @@ describe("answer cards (self-judged)", () => {
   it("JUDGE_ANSWER wrong clears pending points and fails the player", () => {
     const start = answering([player("A", { pendingPoints: 3, score: 5 }), player("B")], {
       revealedOptions: [3],
-      judgingOptionIndex: 3,
+      pendingOptionIndex: 3,
     });
     const s = reducer(start, { type: "JUDGE_ANSWER", correct: false });
     expect(s.players[0].roundStatus).toBe("failed");
@@ -333,7 +346,7 @@ describe("answer cards (self-judged)", () => {
   it("ends the round and banks when the last option is judged", () => {
     const start = answering(
       [player("A", { pendingPoints: 4 }), player("B", { roundStatus: "failed" })],
-      { revealedOptions: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], judgingOptionIndex: 9 },
+      { revealedOptions: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], pendingOptionIndex: 9 },
     );
     const s = reducer(start, { type: "JUDGE_ANSWER", correct: true });
     expect(s.phase).toBe("roundEnd");
@@ -352,7 +365,7 @@ describe("answer cards (self-judged)", () => {
       deck: ["card-011", "card-002"],
       blitz: false,
     });
-    expect(s.judgingOptionIndex).toBeNull();
+    expect(s.pendingOptionIndex).toBeNull();
     expect(s.optionVerdicts).toEqual({});
   });
 });
@@ -446,3 +459,69 @@ describe("stats", () => {
 // Type-only touch so RoundStatus stays referenced if tests are trimmed.
 const _status: RoundStatus = "active";
 void _status;
+
+describe("choice cards", () => {
+  // Option 0 is labelled "A", option 1 is labelled "B" (see the deck mock).
+  function choosing(optionIndex: number): GameState {
+    const state = playing([player("Ana"), player("Bea")], {
+      currentCardId: "card-choice",
+    });
+    return reducer(state, { type: "TAP_OPTION", optionIndex });
+  }
+
+  it("reveals the option and waits for a label instead of scoring", () => {
+    const s = choosing(0);
+    expect(s.revealedOptions).toEqual([0]);
+    expect(s.pendingOptionIndex).toBe(0);
+    expect(s.players[0].pendingPoints).toBe(0);
+    expect(s.currentPlayerIndex).toBe(0);
+  });
+
+  it("scores and passes the turn when the label is right", () => {
+    const s = reducer(choosing(0), { type: "CHOOSE_LABEL", label: "A" });
+    expect(s.pendingOptionIndex).toBeNull();
+    expect(s.optionVerdicts[0]).toBe(true);
+    expect(s.players[0].pendingPoints).toBe(1);
+    expect(s.players[0].stats.correct).toBe(1);
+    expect(s.currentPlayerIndex).toBe(1);
+  });
+
+  it("fails the player for the round when the label is wrong", () => {
+    const s = reducer(choosing(0), { type: "CHOOSE_LABEL", label: "B" });
+    expect(s.optionVerdicts[0]).toBe(false);
+    expect(s.players[0].pendingPoints).toBe(0);
+    expect(s.players[0].roundStatus).toBe("failed");
+    expect(s.players[0].stats.wrong).toBe(1);
+  });
+
+  it("ignores a label that is not on the card", () => {
+    const s = reducer(choosing(0), { type: "CHOOSE_LABEL", label: "Z" });
+    expect(s.optionVerdicts[0]).toBe(false);
+    expect(s.players[0].roundStatus).toBe("failed");
+  });
+
+  it("ignores taps, PASS and TIME_OUT while a pick is pending", () => {
+    const s = choosing(0);
+    expect(reducer(s, { type: "TAP_OPTION", optionIndex: 3 })).toBe(s);
+    expect(reducer(s, { type: "PASS" })).toBe(s);
+    expect(reducer(s, { type: "TIME_OUT" })).toBe(s);
+  });
+
+  it("ignores CHOOSE_LABEL when no pick is pending", () => {
+    const s = playing([player("Ana")], { currentCardId: "card-choice" });
+    expect(reducer(s, { type: "CHOOSE_LABEL", label: "A" })).toBe(s);
+  });
+
+  it("clears a pending pick when the next card is dealt", () => {
+    // Solo, so a wrong pick leaves nobody active and closes the round at once.
+    const solo = playing([player("Ana")], {
+      currentCardId: "card-choice",
+      deck: ["card-choice"],
+    });
+    const tapped = reducer(solo, { type: "TAP_OPTION", optionIndex: 0 });
+    const failed = reducer(tapped, { type: "CHOOSE_LABEL", label: "B" });
+    expect(failed.phase).toBe("roundEnd");
+    const next = reducer(failed, { type: "NEXT_ROUND" });
+    expect(next.pendingOptionIndex).toBeNull();
+  });
+});

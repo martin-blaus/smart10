@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { AnswerCardOption } from "../../data";
 import { strings } from "../i18n/strings";
+import { RevealSheet } from "./reveal_sheet";
 
 interface Props {
   option: AnswerCardOption; // the option being judged (subject + revealed answer)
@@ -89,61 +90,59 @@ export function JudgePanel({ option, onVerdict }: Props) {
         : "border-[color:var(--color-brass-deep)]/40";
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 bg-gradient-to-t from-[#122318] via-[#122318]/95 to-transparent fade-in">
-      <div className="relative w-full max-w-md mx-auto">
-        {/* Directional hints, brighter as the card is dragged toward each side. */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 z-10 eyebrow text-wrong text-lg transition-opacity"
-          style={{ opacity: dir === -1 ? 1 : 0.25 }}
-        >
-          ← {strings.judgeSwipeLeft}
-        </span>
-        <span
-          aria-hidden
-          className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 z-10 eyebrow text-correct text-lg transition-opacity"
-          style={{ opacity: dir === 1 ? 1 : 0.25 }}
-        >
-          {strings.judgeSwipeRight} →
-        </span>
+    <RevealSheet>
+      {/* Directional hints, brighter as the card is dragged toward each side. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 z-10 eyebrow text-wrong text-lg transition-opacity"
+        style={{ opacity: dir === -1 ? 1 : 0.25 }}
+      >
+        ← {strings.judgeSwipeLeft}
+      </span>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 z-10 eyebrow text-correct text-lg transition-opacity"
+        style={{ opacity: dir === 1 ? 1 : 0.25 }}
+      >
+        {strings.judgeSwipeRight} →
+      </span>
 
-        <div
-          ref={cardRef}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerCancel}
-          style={{ touchAction: "none" }}
-          className={"panel p-4 text-center cursor-grab active:cursor-grabbing border max-h-[45vh] overflow-y-auto " + border}
-        >
-          <span className="eyebrow text-parchment-dim block mb-1">
-            {strings.judgeAnswerWas}
-          </span>
-          <p className="text-parchment-dim text-sm line-clamp-2">{option.text}</p>
-          <p className="font-display text-xl sm:text-2xl font-bold text-brass text-balance line-clamp-2">
-            {option.answer}
-          </p>
-          {option.info && (
-            <p className="text-xs text-parchment-dim mt-0.5 line-clamp-1">{option.info}</p>
-          )}
-          <p className="text-parchment-dim text-sm mt-2">{strings.judgePrompt}</p>
-        </div>
-
-        <div className="flex gap-2.5 mt-3">
-          <button
-            onClick={() => commit(false)}
-            className="btn-quiet flex-1 text-base"
-          >
-            {strings.judgeWrong}
-          </button>
-          <button
-            onClick={() => commit(true)}
-            className="btn-brass flex-1 text-base"
-          >
-            {strings.judgeCorrect}
-          </button>
-        </div>
+      <div
+        ref={cardRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{ touchAction: "none" }}
+        className={"panel p-4 text-center cursor-grab active:cursor-grabbing border max-h-[45vh] overflow-y-auto " + border}
+      >
+        <span className="eyebrow text-parchment-dim block mb-1">
+          {strings.judgeAnswerWas}
+        </span>
+        <p className="text-parchment-dim text-sm line-clamp-2">{option.text}</p>
+        <p className="font-display text-xl sm:text-2xl font-bold text-brass text-balance line-clamp-2">
+          {option.answer}
+        </p>
+        {option.info && (
+          <p className="text-xs text-parchment-dim mt-0.5 line-clamp-1">{option.info}</p>
+        )}
+        <p className="text-parchment-dim text-sm mt-2">{strings.judgePrompt}</p>
       </div>
-    </div>
+
+      <div className="flex gap-2.5 mt-3">
+        <button
+          onClick={() => commit(false)}
+          className="btn-quiet flex-1 text-base"
+        >
+          {strings.judgeWrong}
+        </button>
+        <button
+          onClick={() => commit(true)}
+          className="btn-brass flex-1 text-base"
+        >
+          {strings.judgeCorrect}
+        </button>
+      </div>
+    </RevealSheet>
   );
 }

@@ -1,3 +1,5 @@
+import type { DeckChoice } from "../game/deck";
+
 // All user-facing text lives here (Spanish). Code stays in English.
 export const strings = {
   appTitle: "Smart10",
@@ -14,9 +16,8 @@ export const strings = {
   setupRemovePlayer: "Quitar",
   setupTargetScore: "Puntaje para ganar",
   setupDataset: "Temática",
+  datasetOriginal: "Original",
   datasetArgentina: "Argentina",
-  datasetGeneral: "Trivia",
-  datasetDecadas: "Décadas",
   datasetAll: "Todas",
   setupBlitz: "Modo Blitz",
   blitzActive: "Activo (15s)",
@@ -43,6 +44,10 @@ export const strings = {
   judgeWrong: "No, falló",
   judgeSwipeRight: "Acertó",
   judgeSwipeLeft: "Falló",
+
+  // Closed-label (choice) cards
+  choiceSubjectWas: "Te tocó:",
+  choicePrompt: "¿A cuál pertenece?",
 
   // Round status labels
   statusActive: "Jugando",
@@ -102,3 +107,16 @@ export const strings = {
   onlineLikes: "Me gusta",
   onlineDislikes: "No me gusta",
 };
+
+// Deck picker labels, keyed by DeckChoice so a newly registered dataset fails
+// the typecheck until it gets a label. Used by both the setup screen and the
+// online lobby — keep this the single source.
+export const DECK_LABELS: Record<DeckChoice, string> = {
+  original: strings.datasetOriginal,
+  argentina: strings.datasetArgentina,
+  all: strings.datasetAll,
+};
+
+// The deck picker's options, in registry order. Derived once rather than
+// rebuilt per render by each screen that shows the picker.
+export const DECK_CHOICES = Object.keys(DECK_LABELS) as DeckChoice[];

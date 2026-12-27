@@ -1,5 +1,6 @@
 import { ref, set, get, update, onDisconnect, serverTimestamp } from "firebase/database";
 import { rtdb } from "../firebase/config";
+import type { DeckChoice } from "../game/deck";
 
 const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -12,7 +13,8 @@ export interface RoomPlayer {
 
 export interface RoomSettings {
   targetScore: number;
-  deckChoice: string;
+  // Typed so a room can never carry a deck id that is no longer registered.
+  deckChoice: DeckChoice;
 }
 
 export interface Room {
@@ -50,7 +52,7 @@ export async function createRoom(
   hostName: string,
   hostToken: string,
   targetScore: number = 15,
-  deckChoice: string = "general"
+  deckChoice: DeckChoice = "original"
 ) {
   const roomRef = ref(rtdb, `rooms/${code}`);
   

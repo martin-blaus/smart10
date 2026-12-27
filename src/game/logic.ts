@@ -1,6 +1,6 @@
 import type { Action, GameState, Player, PlayerStats } from "../types";
 import { getCard } from "./deck";
-import { isAnswerCard } from "../../data";
+import { isAnswerCard, isChoiceCard, scoresOnTap } from "../../data";
 
 export const initialState: GameState = {
   phase: "setup",
@@ -11,7 +11,7 @@ export const initialState: GameState = {
   usedCardIds: [],
   currentCardId: null,
   revealedOptions: [],
-  judgingOptionIndex: null,
+  pendingOptionIndex: null,
   optionVerdicts: {},
   targetScore: 15,
   winnerIndexes: [],
@@ -21,7 +21,7 @@ export const initialState: GameState = {
 // Firebase RTDB silently drops empty arrays, empty objects, and null values on
 // write. A GameState round-tripped through the database therefore comes back
 // with holes: `revealedOptions`/`usedCardIds`/`winnerIndexes` missing when
-// empty, `optionVerdicts` missing when empty, and `judgingOptionIndex` missing
+// empty, `optionVerdicts` missing when empty, and `pendingOptionIndex` missing
 // when null. The reducer and UI assume these are always present (e.g.
 // `revealedOptions.includes(...)`), so rehydrate them before use. Pure, so it
 // stays safe to call inside an RTDB transaction.
@@ -40,7 +40,7 @@ export function normalizeGameState(raw: any): GameState {
     revealedOptions: raw.revealedOptions ?? [],
     optionVerdicts: raw.optionVerdicts ?? {},
     winnerIndexes: raw.winnerIndexes ?? [],
-    judgingOptionIndex: raw.judgingOptionIndex ?? null,
+    pendingOptionIndex: raw.pendingOptionIndex ?? null,
     currentCardId: raw.currentCardId ?? null,
   };
 }
@@ -157,7 +157,7 @@ function dealCard(state: GameState, startIndex: number): GameState {
     usedCardIds: [...usedCardIds, nextCardId],
     currentCardId: nextCardId,
     revealedOptions: [],
-    judgingOptionIndex: null,
+    pendingOptionIndex: null,
     optionVerdicts: {},
   };
 }
@@ -201,6 +201,20 @@ function applyVerdict(
   return advanceOrEnd({ ...state, players });
 }
 
+// Settle the pending reveal: record the verdict against its option, clear the
+// pending slot, then apply the usual scoring consequence. Shared by the two
+// deferred resolutions (the table's verdict, the player's label pick).
+function settleReveal(state: GameState, correct: boolean): GameState {
+  return applyVerdict(
+    {
+      ...state,
+      pendingOptionIndex: null,
+      optionVerdicts: { ...state.optionVerdicts, [state.pendingOptionIndex!]: correct },
+    },
+    correct,
+  );
+}
+
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case "START_GAME": {
@@ -218,7 +232,7 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case "TAP_OPTION": {
       if (state.phase !== "playing") return state;
-      if (state.judgingOptionIndex !== null) return state;
+      if (state.pendingOptionIndex !== null) return state;
       if (state.revealedOptions.includes(action.optionIndex)) return state;
       const card = getCard(state.currentCardId);
       if (!card) return state;
@@ -232,10 +246,9 @@ export function reducer(state: GameState, action: Action): GameState {
         revealedOptions: [...state.revealedOptions, action.optionIndex],
       };
 
-      // Answer cards: reveal the true answer and wait for the table's verdict.
-      // No scoring or turn change happens until JUDGE_ANSWER.
-      if (isAnswerCard(card)) {
-        return { ...revealed, judgingOptionIndex: action.optionIndex };
+      // Deferred cards only reveal here; JUDGE_ANSWER / CHOOSE_LABEL score them.
+      if (!scoresOnTap(card)) {
+        return { ...revealed, pendingOptionIndex: action.optionIndex };
       }
 
       // Boolean cards auto-validate on the tap. (card is narrowed to
@@ -245,21 +258,25 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case "JUDGE_ANSWER": {
       if (state.phase !== "playing") return state;
-      if (state.judgingOptionIndex === null) return state;
-      const judged: GameState = {
-        ...state,
-        judgingOptionIndex: null,
-        optionVerdicts: {
-          ...state.optionVerdicts,
-          [state.judgingOptionIndex]: action.correct,
-        },
-      };
-      return applyVerdict(judged, action.correct);
+      if (state.pendingOptionIndex === null) return state;
+      const card = getCard(state.currentCardId);
+      if (!card || !isAnswerCard(card)) return state;
+      return settleReveal(state, action.correct);
+    }
+
+    case "CHOOSE_LABEL": {
+      if (state.phase !== "playing") return state;
+      if (state.pendingOptionIndex === null) return state;
+      const card = getCard(state.currentCardId);
+      if (!card || !isChoiceCard(card)) return state;
+      const option = card.options[state.pendingOptionIndex];
+      if (!option) return state;
+      return settleReveal(state, option.label === action.label);
     }
 
     case "PASS": {
       if (state.phase !== "playing") return state;
-      if (state.judgingOptionIndex !== null) return state;
+      if (state.pendingOptionIndex !== null) return state;
       const current = state.players[state.currentPlayerIndex];
       if (current.roundStatus !== "active") return state;
       const players = state.players.map((p, i) =>
@@ -270,7 +287,7 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case "TIME_OUT": {
       if (state.phase !== "playing") return state;
-      if (state.judgingOptionIndex !== null) return state;
+      if (state.pendingOptionIndex !== null) return state;
       const current = state.players[state.currentPlayerIndex];
       if (current.roundStatus !== "active") return state;
       // Running out of time is the same consequence as a wrong answer.

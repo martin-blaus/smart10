@@ -18,7 +18,13 @@ export interface AnswerCardOption extends CardOptionBase {
   answer: string;
 }
 
-export type CardOption = BooleanCardOption | AnswerCardOption;
+// Closed-label option: `label` is which of the card's `labels` this subject
+// belongs to. Auto-validated once the player picks a label.
+export interface ChoiceCardOption extends CardOptionBase {
+  label: string;
+}
+
+export type CardOption = BooleanCardOption | AnswerCardOption | ChoiceCardOption;
 
 interface CardBase {
   id: string;
@@ -39,7 +45,17 @@ export interface AnswerCard extends CardBase {
   options: AnswerCardOption[];
 }
 
-export type Card = BooleanCard | AnswerCard;
+// Closed-label card: the question names 2-4 buckets and every option belongs
+// to one of them. The player taps an option, then picks a label; the game
+// validates the pick itself (no table verdict).
+export interface ChoiceCard extends CardBase {
+  type: "choice";
+  // 2-4 labels, stated verbatim in the question.
+  labels: string[];
+  options: ChoiceCardOption[];
+}
+
+export type Card = BooleanCard | AnswerCard | ChoiceCard;
 
 export interface Dataset {
   cards: Card[];
@@ -47,14 +63,46 @@ export interface Dataset {
 
 export const OPTIONS_PER_CARD = 10;
 
+// True when tapping an option settles it immediately. Every other card type
+// only *reveals* on the tap and scores on a follow-up action (the table's
+// verdict, the player's label pick), so new deferred types need no change here.
+export function scoresOnTap(card: Card): card is BooleanCard {
+  return card.type === undefined || card.type === "boolean";
+}
+
+// What a revealed peg shows and how it is coloured, without the caller needing
+// to know the card type. `value` is the hidden half (the answer, the label), or
+// null when the option is self-evident. `outcome` is null while a deferred
+// option is still waiting on its verdict.
+export function optionReveal(
+  option: CardOption,
+  verdict: boolean | undefined,
+): { value: string | null; outcome: boolean | null } {
+  if ("correct" in option) return { value: null, outcome: option.correct };
+  return {
+    value: "answer" in option ? option.answer : option.label,
+    outcome: verdict ?? null,
+  };
+}
+
 // Narrows a card to the self-judged "answer" variant. New card types should
 // each get a helper like this so call sites stay readable.
 export function isAnswerCard(card: Card): card is AnswerCard {
   return card.type === "answer";
 }
 
+// Narrows a card to the closed-label "choice" variant.
+export function isChoiceCard(card: Card): card is ChoiceCard {
+  return card.type === "choice";
+}
+
 // Narrows an option to the self-judged "answer" variant (carries `answer`
 // instead of `correct`). Companion to isAnswerCard for the option layer.
 export function isAnswerCardOption(option: CardOption): option is AnswerCardOption {
   return "answer" in option;
+}
+
+// Narrows an option to the closed-label "choice" variant (carries `label`).
+export function isChoiceCardOption(option: CardOption): option is ChoiceCardOption {
+  return "label" in option;
 }

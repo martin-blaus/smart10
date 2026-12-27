@@ -1,20 +1,19 @@
 import { doc, writeBatch } from "firebase/firestore";
 import { db } from "./config";
 import { DATASETS } from "../../data";
+import type { Card, DatasetKey } from "../../data";
 
-// Helper map for deck info
-const DECK_DETAILS: Record<string, { title: string; description: string }> = {
+// Firestore-facing deck copy. Keyed by DatasetKey so registering a dataset
+// without describing it here fails the typecheck instead of silently seeding a
+// deck doc with a placeholder title.
+const DECK_DETAILS: Record<DatasetKey, { title: string; description: string }> = {
+  original: {
+    title: "Mazo Original",
+    description: "Las cartas del Smart10 de verdad: historia, ciencia, cine, música y geografía."
+  },
   argentina: {
     title: "Cultura General Argentina",
     description: "Preguntas de cultura, historia, geografía y costumbres de Argentina."
-  },
-  general: {
-    title: "Cultura General",
-    description: "Una mezcla divertida y variada de trivia para todos los gustos."
-  },
-  decadas: {
-    title: "Mazo de las Décadas",
-    description: "Viajá en el tiempo con preguntas sobre música, hitos históricos y cultura pop."
   }
 };
 
@@ -22,11 +21,8 @@ export async function seedDatabase() {
   console.log("Starting Firestore database seeding...");
   
   try {
-    for (const [deckKey, cards] of Object.entries(DATASETS)) {
-      const details = DECK_DETAILS[deckKey] || {
-        title: `Mazo ${deckKey}`,
-        description: `Colección de preguntas sobre ${deckKey}.`
-      };
+    for (const [deckKey, cards] of Object.entries(DATASETS) as [DatasetKey, Card[]][]) {
+      const details = DECK_DETAILS[deckKey];
       
       const deckId = `deck-${deckKey}`;
       const cardIds = cards.map(c => c.id);
@@ -50,20 +46,19 @@ export async function seedDatabase() {
       for (const card of cards) {
         const cardRef = doc(db, "cards", card.id);
         
-        // Clean options undefined fields if any (JSON structure has options)
-        const cleanedOptions = card.options.map(opt => {
-          const cleanOpt: any = { text: opt.text };
-          if ('correct' in opt && opt.correct !== undefined) cleanOpt.correct = opt.correct;
-          if ('answer' in opt && opt.answer !== undefined) cleanOpt.answer = opt.answer;
-          if ('info' in opt && opt.info !== undefined) cleanOpt.info = opt.info;
-          return cleanOpt;
-        });
+        // Firestore rejects undefined values, so drop them. Field-agnostic, so
+        // a new card type's discriminating field carries through unchanged.
+        const cleanedOptions = card.options.map(opt =>
+          Object.fromEntries(Object.entries(opt).filter(([, v]) => v !== undefined))
+        );
 
         batch.set(cardRef, {
           id: card.id,
           type: card.type || "boolean",
           category: card.category,
           question: card.question,
+          // Choice cards carry the closed label set alongside their options.
+          ...('labels' in card ? { labels: card.labels } : {}),
           options: cleanedOptions,
           likesCount: 0,
           dislikesCount: 0,

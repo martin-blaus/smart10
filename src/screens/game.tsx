@@ -1,13 +1,19 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import type { Action, GameState } from "../types";
 import { getCard } from "../game/deck";
-import { isAnswerCard, isAnswerCardOption } from "../../data";
+import {
+  isAnswerCardOption,
+  isChoiceCard,
+  isChoiceCardOption,
+  scoresOnTap,
+} from "../../data";
 import { strings } from "../i18n/strings";
 import { RoundCard } from "../components/round_card";
 import { TurnBanner } from "../components/turn_banner";
 import { Scoreboard } from "../components/scoreboard";
 import { TurnTransition } from "../components/turn_transition";
 import { JudgePanel } from "../components/judge_panel";
+import { ChoicePanel } from "../components/choice_panel";
 import { ConfirmDialog } from "../components/confirm_dialog";
 import { sounds } from "../sounds";
 import { MuteButton } from "../components/mute_button";
@@ -122,7 +128,7 @@ export function GameScreen({
       !confirmingPass &&
       !animatingBanking &&
       justRevealedIndex === null &&
-      state.judgingOptionIndex === null
+      state.pendingOptionIndex === null
     ) {
       setTimeLeft(15);
     }
@@ -133,7 +139,7 @@ export function GameScreen({
     confirmingPass,
     animatingBanking,
     justRevealedIndex,
-    state.judgingOptionIndex,
+    state.pendingOptionIndex,
     state.blitz,
     state.phase,
   ]);
@@ -142,7 +148,7 @@ export function GameScreen({
     if (!state.blitz || state.phase !== "playing") return;
     if (!canInteract) return;
     if (handoffPlayer !== null || confirmingPass || animatingBanking || justRevealedIndex !== null) return;
-    if (state.judgingOptionIndex !== null) return;
+    if (state.pendingOptionIndex !== null) return;
 
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
@@ -163,7 +169,7 @@ export function GameScreen({
     confirmingPass,
     animatingBanking,
     justRevealedIndex,
-    state.judgingOptionIndex,
+    state.pendingOptionIndex,
     state.currentPlayerIndex,
     canInteract,
     handleTimeout,
@@ -209,12 +215,14 @@ export function GameScreen({
 
   const current = state.players[state.currentPlayerIndex];
 
-  const judgingOption =
-    state.judgingOptionIndex !== null
-      ? card.options[state.judgingOptionIndex]
-      : null;
+  // The revealed-but-unsettled option, if any. Which panel it opens follows
+  // from its own shape: an answer awaits the table, a label awaits the player.
+  const pendingOption =
+    state.pendingOptionIndex !== null ? card.options[state.pendingOptionIndex] : null;
   const judgingAnswerOption =
-    judgingOption && isAnswerCardOption(judgingOption) ? judgingOption : null;
+    pendingOption && isAnswerCardOption(pendingOption) ? pendingOption : null;
+  const choosingChoiceOption =
+    pendingOption && isChoiceCardOption(pendingOption) ? pendingOption : null;
 
   const handleTap = (optionIndex: number) => {
     if (animatingBanking) return;
@@ -222,9 +230,9 @@ export function GameScreen({
     sounds.tap();
     setJustRevealedIndex(optionIndex);
 
-    // Answer cards: reveal the true answer and wait for the table's verdict.
-    // Scoring, the result flash, and the handoff all happen on JUDGE_ANSWER.
-    if (isAnswerCard(card)) {
+    // Deferred cards just reveal here; the scoring, result flash and handoff
+    // all happen when the follow-up panel resolves.
+    if (!scoresOnTap(card)) {
       dispatch({ type: "TAP_OPTION", optionIndex });
       return;
     }
@@ -259,9 +267,10 @@ export function GameScreen({
     }
   };
 
-  // The table's decision on a spoken answer. Mirrors a boolean tap's aftermath:
-  // flash the result and hand off to the next player on the resulting turn.
-  const handleVerdict = (correct: boolean) => {
+  // Settle a deferred reveal. Mirrors a boolean tap's aftermath: flash the
+  // result and hand off to the next player on the resulting turn. The caller
+  // knows the outcome because the panel it came from does.
+  const settleReveal = (correct: boolean, action: Action) => {
     if (!canInteract) return;
     setJustRevealedIndex(null);
     setLastResult(correct ? "correct" : "wrong");
@@ -271,8 +280,17 @@ export function GameScreen({
     } else {
       sounds.wrong();
     }
-    dispatch({ type: "JUDGE_ANSWER", correct });
+    dispatch(action);
   };
+
+  // The table's decision on a spoken answer.
+  const handleVerdict = (correct: boolean) =>
+    settleReveal(correct, { type: "JUDGE_ANSWER", correct });
+
+  // The player's label pick on a choice card — auto-validated, so the outcome
+  // is known here rather than announced by the table.
+  const handleChoose = (label: string) =>
+    settleReveal(choosingChoiceOption?.label === label, { type: "CHOOSE_LABEL", label });
 
   const doPass = () => {
     sounds.bank();
@@ -478,7 +496,7 @@ export function GameScreen({
         disabled={
           handoffPlayer !== null ||
           animatingBanking ||
-          state.judgingOptionIndex !== null ||
+          state.pendingOptionIndex !== null ||
           !canInteract
         }
         onTap={handleTap}
@@ -496,7 +514,7 @@ export function GameScreen({
         <button
           id="pass-btn"
           onClick={handlePass}
-          disabled={animatingBanking || state.judgingOptionIndex !== null}
+          disabled={animatingBanking || state.pendingOptionIndex !== null}
           className="btn-token text-lg mt-1"
         >
           {strings.pass}
@@ -542,6 +560,14 @@ export function GameScreen({
 
       {judgingAnswerOption !== null && canInteract && (
         <JudgePanel option={judgingAnswerOption} onVerdict={handleVerdict} />
+      )}
+
+      {choosingChoiceOption !== null && isChoiceCard(card) && canInteract && (
+        <ChoicePanel
+          option={choosingChoiceOption}
+          labels={card.labels}
+          onChoose={handleChoose}
+        />
       )}
 
       {handoffPlayer !== null && (

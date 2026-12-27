@@ -1,5 +1,5 @@
 import type { CardOption } from "../../data";
-import { isAnswerCardOption } from "../../data";
+import { optionReveal } from "../../data";
 
 interface Props {
   option: CardOption;
@@ -9,15 +9,15 @@ interface Props {
   arc: number; // horizontal nudge (px) to follow the dial's oval curve
   onTap: () => void;
   justRevealed?: boolean;
-  // Answer-card options only: the table's verdict once delivered. `undefined`
-  // means not yet judged (or never tapped) → the peg reveals neutrally.
+  // Answer- and choice-card options only: the outcome once delivered.
+  // `undefined` means not yet resolved (or never tapped) → reveals neutrally.
   verdict?: boolean;
 }
 
 // One answer on the dial: a numbered brass peg + its label. On reveal a boolean
-// option flips to green (correct) or red (wrong) with ✓ / ✗; an answer option
-// shows its hidden answer — colored by the table's verdict, or neutral brass
-// until judged.
+// option flips to green (correct) or red (wrong) with ✓ / ✗; an answer or
+// choice option shows its hidden answer/label — colored by the outcome, or
+// neutral brass until it has one.
 export function OptionPeg({
   option,
   number,
@@ -37,12 +37,10 @@ export function OptionPeg({
   const numberDisc =
     disc + " bg-gradient-to-b from-brass-hi to-[color:var(--color-brass-deep)] text-brass-ink";
 
-  // The color outcome for the revealed peg: a boolean option is right/wrong on
-  // its own; an answer option follows the verdict, or is neutral (null) until
-  // it has been judged.
-  const outcome: boolean | null = isAnswerCardOption(option)
-    ? (verdict ?? null)
-    : option.correct;
+  // `value` is the hidden half to print (an answer, a label, or nothing for a
+  // boolean); `outcome` colours the peg, and is null until a deferred option
+  // has been settled. The peg needs no knowledge of card types beyond this.
+  const { value: revealedValue, outcome } = optionReveal(option, verdict);
 
   const shellColor =
     outcome === null
@@ -86,9 +84,9 @@ export function OptionPeg({
             <span className="block text-sm font-bold text-ink leading-tight line-clamp-2">
               {option.text}
             </span>
-            {isAnswerCardOption(option) && (
+            {revealedValue !== null && (
               <span className="block text-[0.8rem] font-semibold text-brass-deep leading-tight line-clamp-2">
-                {option.answer}
+                {revealedValue}
               </span>
             )}
             {option.info && (

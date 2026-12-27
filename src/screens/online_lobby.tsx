@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { strings } from "../i18n/strings";
-import { DATASETS } from "../../data";
+import { strings, DECK_LABELS, DECK_CHOICES } from "../i18n/strings";
 import type { DeckChoice } from "../game/deck";
 import { ref, update, set } from "firebase/database";
 import { rtdb } from "../firebase/config";
@@ -15,13 +14,6 @@ interface Props {
 }
 
 const TARGET_OPTIONS = [10, 15, 20];
-
-const DECK_LABELS: Record<string, string> = {
-  argentina: strings.datasetArgentina,
-  general: strings.datasetGeneral,
-  decadas: strings.datasetDecadas,
-  all: strings.datasetAll,
-};
 
 export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave }: Props) {
   const [copied, setCopied] = useState(false);
@@ -127,7 +119,8 @@ export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave
           {strings.onlineLobbyTitle}
         </span>
         <h1 className="text-2xl font-bold text-parchment">
-          {roomState.settings.targetScore} Puntos · {DECK_LABELS[roomState.settings.deckChoice] || roomState.settings.deckChoice}
+          {roomState.settings.targetScore} Puntos · {DECK_LABELS[roomState.settings.deckChoice as DeckChoice] ||
+            roomState.settings.deckChoice}
         </h1>
       </div>
 
@@ -216,7 +209,7 @@ export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave
           <div>
             <h3 className="eyebrow text-parchment-dim mb-2 text-xs">Temática del mazo</h3>
             <div className="grid grid-cols-2 gap-2">
-              {Object.keys(DECK_LABELS).map((key) => (
+              {DECK_CHOICES.map((key) => (
                 <button
                   key={key}
                   onClick={() => updateSettings({ deckChoice: key })}

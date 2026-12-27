@@ -1,0 +1,3365 @@
+{
+  "cards": [
+    {
+      "id": "orig-001",
+      "category": "Botánica",
+      "question": "¿Este fruto proviene de un árbol?",
+      "options": [
+        {
+          "text": "Banana",
+          "correct": false,
+          "info": "La bananera es una hierba gigante, no un árbol"
+        },
+        {
+          "text": "Kiwi",
+          "correct": false,
+          "info": "Crece en una liana"
+        },
+        {
+          "text": "Albaricoque",
+          "correct": true
+        },
+        {
+          "text": "Avellana",
+          "correct": true
+        },
+        {
+          "text": "Sandía",
+          "correct": false
+        },
+        {
+          "text": "Mango",
+          "correct": true
+        },
+        {
+          "text": "Uva",
+          "correct": false,
+          "info": "Crece en una vid"
+        },
+        {
+          "text": "Chirimoya",
+          "correct": true
+        },
+        {
+          "text": "Castaña",
+          "correct": true
+        },
+        {
+          "text": "Melón",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "orig-002",
+      "type": "choice",
+      "category": "Animales",
+      "question": "¿Es una raza de perro o de gato?",
+      "labels": [
+        "Perro",
+        "Gato"
+      ],
+      "options": [
+        {
+          "text": "Samoyedo",
+          "label": "Perro"
+        },
+        {
+          "text": "Shar pei",
+          "label": "Perro"
+        },
+        {
+          "text": "Siamés",
+          "label": "Gato"
+        },
+        {
+          "text": "Chow chow",
+          "label": "Perro"
+        },
+        {
+          "text": "Angora turco",
+          "label": "Gato"
+        },
+        {
+          "text": "Akita Inu",
+          "label": "Perro"
+        },
+        {
+          "text": "Chihuahua",
+          "label": "Perro"
+        },
+        {
+          "text": "Munchkin",
+          "label": "Gato"
+        },
+        {
+          "text": "Azul ruso",
+          "label": "Gato"
+        },
+        {
+          "text": "Sphynx",
+          "label": "Gato"
+        }
+      ]
+    },
+    {
+      "id": "orig-003",
+      "type": "answer",
+      "category": "Literatura",
+      "question": "¿Quién escribió...?",
+      "options": [
+        {
+          "text": "El gran Gatsby",
+          "answer": "F. Scott Fitzgerald"
+        },
+        {
+          "text": "El libro de los cinco anillos",
+          "answer": "Musashi Miyamoto"
+        },
+        {
+          "text": "Cincuenta sombras de Grey",
+          "answer": "E. L. James"
+        },
+        {
+          "text": "Moby Dick",
+          "answer": "Herman Melville"
+        },
+        {
+          "text": "El color de la magia",
+          "answer": "Terry Pratchett"
+        },
+        {
+          "text": "En busca del tiempo perdido",
+          "answer": "Marcel Proust"
+        },
+        {
+          "text": "Cien años de soledad",
+          "answer": "Gabriel García Márquez"
+        },
+        {
+          "text": "El sabueso de los Baskerville",
+          "answer": "Arthur Conan Doyle"
+        },
+        {
+          "text": "Los versos satánicos",
+          "answer": "Salman Rushdie"
+        },
+        {
+          "text": "El dios de las pequeñas cosas",
+          "answer": "Arundhati Roy"
+        }
+      ]
+    },
+    {
+      "id": "orig-004",
+      "category": "Historia",
+      "question": "¿Son ciertas estas afirmaciones sobre los vikingos?",
+      "options": [
+        {
+          "text": "Tenían cuernos sobre sus cascos",
+          "correct": false,
+          "info": "Invento del siglo XIX"
+        },
+        {
+          "text": "Birka era un importante centro de comercio",
+          "correct": true
+        },
+        {
+          "text": "Vivieron entre 400-1200 a.C.",
+          "correct": false,
+          "info": "Fue d.C., no a.C."
+        },
+        {
+          "text": "La mayoría se dedicaba a los saqueos",
+          "correct": false,
+          "info": "La mayoría eran granjeros"
+        },
+        {
+          "text": "Fundaron Dublín (Irlanda)",
+          "correct": true
+        },
+        {
+          "text": "Fueron los antecesores de los Normandos",
+          "correct": true
+        },
+        {
+          "text": "Visitaron Norteamérica",
+          "correct": true
+        },
+        {
+          "text": "Tenían Estocolmo como capital",
+          "correct": false,
+          "info": "Estocolmo se funda en el siglo XIII"
+        },
+        {
+          "text": "Tenían una cabeza de dragón en la proa de sus barcos",
+          "correct": true
+        },
+        {
+          "text": "Atacaron París",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "orig-005",
+      "type": "answer",
+      "category": "Ciencia",
+      "question": "¿Qué estudia la...?",
+      "options": [
+        {
+          "text": "Espeleología",
+          "answer": "Cuevas"
+        },
+        {
+          "text": "Paleontología",
+          "answer": "Vida prehistórica"
+        },
+        {
+          "text": "Entomología",
+          "answer": "Insectos"
+        },
+        {
+          "text": "Cartografía",
+          "answer": "Creación de los mapas"
+        },
+        {
+          "text": "Ornitología",
+          "answer": "Aves"
+        },
+        {
+          "text": "Sismología",
+          "answer": "Terremotos"
+        },
+        {
+          "text": "Mineralogía",
+          "answer": "Minerales"
+        },
+        {
+          "text": "Petrología",
+          "answer": "Rocas"
+        },
+        {
+          "text": "Oceanografía",
+          "answer": "Mares y océanos"
+        },
+        {
+          "text": "Virología",
+          "answer": "Virus"
+        }
+      ]
+    },
+    {
+      "id": "orig-006",
+      "type": "answer",
+      "category": "Cultura general",
+      "question": "Número de...",
+      "options": [
+        {
+          "text": "Caracteres del IBAN en España",
+          "answer": "16"
+        },
+        {
+          "text": "Capítulos de «El Quijote»",
+          "answer": "126"
+        },
+        {
+          "text": "Sobrinos del Pato Donald",
+          "answer": "3"
+        },
+        {
+          "text": "Leyes en el Código de Hammurabi",
+          "answer": "282"
+        },
+        {
+          "text": "Cartas en una baraja de Tarot",
+          "answer": "78"
+        },
+        {
+          "text": "Años a los que se celebran las bodas de plata",
+          "answer": "25"
+        },
+        {
+          "text": "Oraciones musulmanas diarias",
+          "answer": "5"
+        },
+        {
+          "text": "Premios Nobel ganados por Marie Curie",
+          "answer": "2"
+        },
+        {
+          "text": "Medallas olímpicas para Mónaco",
+          "answer": "0"
+        },
+        {
+          "text": "Versos de un soneto",
+          "answer": "14"
+        }
+      ]
+    },
+    {
+      "id": "orig-007",
+      "category": "Ciencia",
+      "question": "¿Es una vitamina fundamental para el cuerpo humano?",
+      "options": [
+        {
+          "text": "D",
+          "correct": true
+        },
+        {
+          "text": "A2",
+          "correct": false
+        },
+        {
+          "text": "B1",
+          "correct": true
+        },
+        {
+          "text": "B12",
+          "correct": true
+        },
+        {
+          "text": "X",
+          "correct": false
+        },
+        {
+          "text": "K",
+          "correct": true
+        },
+        {
+          "text": "B4",
+          "correct": false,
+          "info": "La adenina ya no se considera vitamina"
+        },
+        {
+          "text": "B6",
+          "correct": true
+        },
+        {
+          "text": "M",
+          "correct": false
+        },
+        {
+          "text": "A",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "orig-008",
+      "category": "Deporte",
+      "question": "¿Es un estilo de baile fitness?",
+      "options": [
+        {
+          "text": "Nia",
+          "correct": true
+        },
+        {
+          "text": "Core",
+          "correct": false
+        },
+        {
+          "text": "Afrobeat",
+          "correct": true
+        },
+        {
+          "text": "HIIT",
+          "correct": false
+        },
+        {
+          "text": "BodyBalance",
+          "correct": false
+        },
+        {
+          "text": "Sh'Bam",
+          "correct": true
+        },
+        {
+          "text": "Piloxing",
+          "correct": false
+        },
+        {
+          "text": "Zumba",
+          "correct": true
+        },
+        {
+          "text": "Barre",
+          "correct": true
+        },
+        {
+          "text": "TRX",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "orig-009",
+      "type": "answer",
+      "category": "Literatura",
+      "question": "Ordena estas obras literarias cronológicamente (1º la más antigua)",
+      "options": [
+        {
+          "text": "Anónimo: Poema de Gilgamesh",
+          "answer": "1"
+        },
+        {
+          "text": "Sófocles: Edipo rey",
+          "answer": "2"
+        },
+        {
+          "text": "Dante Alighieri: Divina comedia",
+          "answer": "3"
+        },
+        {
+          "text": "William Shakespeare: Hamlet",
+          "answer": "4"
+        },
+        {
+          "text": "Miguel de Cervantes: El Quijote",
+          "answer": "5"
+        },
+        {
+          "text": "Daniel Defoe: Robinson Crusoe",
+          "answer": "6"
+        },
+        {
+          "text": "Mary Shelley: Frankenstein",
+          "answer": "7"
+        },
+        {
+          "text": "Fyodor Dostoyevsky: El idiota",
+          "answer": "8"
+        },
+        {
+          "text": "Franz Kafka: El proceso",
+          "answer": "9"
+        },
+        {
+          "text": "Aldous Huxley: Un mundo feliz",
+          "answer": "10"
+        }
+      ]
+    },
+    {
+      "id": "orig-010",
+      "category": "Geografía",
+      "question": "¿Es una de las siete nuevas maravillas del mundo moderno?",
+      "options": [
+        {
+          "text": "Chichén Itzá",
+          "correct": true
+        },
+        {
+          "text": "Los moais de la Isla de Pascua",
+          "correct": false
+        },
+        {
+          "text": "Cristo Redentor",
+          "correct": true
+        },
+        {
+          "text": "Gran Muralla China",
+          "correct": true
+        },
+        {
+          "text": "La Torre Eiffel",
+          "correct": false
+        },
+        {
+          "text": "Burj Khalifa",
+          "correct": false
+        },
+        {
+          "text": "Castillo Neuschwanstein",
+          "correct": false
+        },
+        {
+          "text": "Tombuctú",
+          "correct": false
+        },
+        {
+          "text": "Coliseo",
+          "correct": true
+        },
+        {
+          "text": "Acrópolis de Atenas",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "orig-011",
+      "type": "answer",
+      "category": "Astronomía",
+      "question": "Ordena estos cuerpos celestes según su tamaño (1º el más grande)",
+      "options": [
+        {
+          "text": "Sol",
+          "answer": "1"
+        },
+        {
+          "text": "Júpiter",
+          "answer": "2"
+        },
+        {
+          "text": "Saturno",
+          "answer": "3"
+        },
+        {
+          "text": "Urano",
+          "answer": "4"
+        },
+        {
+          "text": "Neptuno",
+          "answer": "5"
+        },
+        {
+          "text": "Tierra",
+          "answer": "6"
+        },
+        {
+          "text": "Marte",
+          "answer": "7"
+        },
+        {
+          "text": "Ganímedes",
+          "answer": "8"
+        },
+        {
+          "text": "Titán",
+          "answer": "9"
+        },
+        {
+          "text": "Mercurio",
+          "answer": "10"
+        }
+      ]
+    },
+    {
+      "id": "orig-012",
+      "type": "answer",
+      "category": "Historia",
+      "question": "¿En qué año ocurrió...?",
+      "options": [
+        {
+          "text": "La crisis de los misiles de Cuba",
+          "answer": "1962"
+        },
+        {
+          "text": "El comienzo de la Primavera Árabe",
+          "answer": "2010"
+        },
+        {
+          "text": "El desastre del Hindenburg",
+          "answer": "1937"
+        },
+        {
+          "text": "El huracán Katrina",
+          "answer": "2005"
+        },
+        {
+          "text": "El accidente de Chernóbil",
+          "answer": "1986"
+        },
+        {
+          "text": "La muerte de la princesa Diana",
+          "answer": "1997"
+        },
+        {
+          "text": "El asesinato del archiduque Fernando",
+          "answer": "1914"
+        },
+        {
+          "text": "La llegada del hombre a la Luna",
+          "answer": "1969"
+        },
+        {
+          "text": "El ataque a Pearl Harbor",
+          "answer": "1941"
+        },
+        {
+          "text": "El referéndum del Bréxit",
+          "answer": "2016"
+        }
+      ]
+    },
+    {
+      "id": "orig-013",
+      "type": "answer",
+      "category": "Deporte",
+      "question": "¿En qué deporte destacan estas mujeres?",
+      "options": [
+        {
+          "text": "Laia Sanz",
+          "answer": "Motos"
+        },
+        {
+          "text": "Alexia Putellas",
+          "answer": "Fútbol"
+        },
+        {
+          "text": "Serena Williams",
+          "answer": "Tenis"
+        },
+        {
+          "text": "Mireia Belmonte",
+          "answer": "Natación"
+        },
+        {
+          "text": "Ada Hegerberg",
+          "answer": "Fútbol"
+        },
+        {
+          "text": "Paula Badosa",
+          "answer": "Tenis"
+        },
+        {
+          "text": "Ona Carbonell",
+          "answer": "Natación sincronizada"
+        },
+        {
+          "text": "Yelena Isinbayeva",
+          "answer": "Salto con pértiga"
+        },
+        {
+          "text": "Almudena Cid",
+          "answer": "Gimnasia rítmica"
+        },
+        {
+          "text": "Simone Biles",
+          "answer": "Gimnasia artística"
+        }
+      ]
+    },
+    {
+      "id": "orig-014",
+      "type": "answer",
+      "category": "Ciencia",
+      "question": "Ordena los prefijos de unidades (1º el mayor)",
+      "options": [
+        {
+          "text": "Tera",
+          "answer": "1"
+        },
+        {
+          "text": "Giga",
+          "answer": "2"
+        },
+        {
+          "text": "Mega",
+          "answer": "3"
+        },
+        {
+          "text": "Kilo",
+          "answer": "4"
+        },
+        {
+          "text": "Hecto",
+          "answer": "5"
+        },
+        {
+          "text": "Centi",
+          "answer": "6"
+        },
+        {
+          "text": "Mili",
+          "answer": "7"
+        },
+        {
+          "text": "Micro",
+          "answer": "8"
+        },
+        {
+          "text": "Nano",
+          "answer": "9"
+        },
+        {
+          "text": "Pico",
+          "answer": "10"
+        }
+      ]
+    },
+    {
+      "id": "orig-015",
+      "type": "answer",
+      "category": "Geografía",
+      "question": "Montaña más alta de las siguientes cordilleras",
+      "options": [
+        {
+          "text": "Himalaya",
+          "answer": "Everest"
+        },
+        {
+          "text": "Karakórum",
+          "answer": "K2"
+        },
+        {
+          "text": "Rocosas",
+          "answer": "Monte Elbert"
+        },
+        {
+          "text": "Andes",
+          "answer": "Aconcagua"
+        },
+        {
+          "text": "Pirineos",
+          "answer": "Aneto"
+        },
+        {
+          "text": "Alpes",
+          "answer": "Mont Blanc"
+        },
+        {
+          "text": "Alaska",
+          "answer": "Monte McKinley"
+        },
+        {
+          "text": "Cáucaso",
+          "answer": "Monte Elbrús"
+        },
+        {
+          "text": "Alpes Neozelandeses",
+          "answer": "Monte Cook"
+        },
+        {
+          "text": "Montes Maoke",
+          "answer": "Jaya"
+        }
+      ]
+    },
+    {
+      "id": "orig-016",
+      "category": "Animales",
+      "question": "¿Se ha extinguido en los últimos 100 años?",
+      "options": [
+        {
+          "text": "Tigre del Caspio",
+          "correct": true
+        },
+        {
+          "text": "Rinoceronte de Java",
+          "correct": false
+        },
+        {
+          "text": "Lobo de Tasmania",
+          "correct": true
+        },
+        {
+          "text": "Bilby menor",
+          "correct": true
+        },
+        {
+          "text": "Baiji (delfín de aleta blanca)",
+          "correct": true
+        },
+        {
+          "text": "Leopardo de las nieves",
+          "correct": false
+        },
+        {
+          "text": "Tigre de Java",
+          "correct": true
+        },
+        {
+          "text": "Tigre siberiano",
+          "correct": false
+        },
+        {
+          "text": "Elefante africano",
+          "correct": false
+        },
+        {
+          "text": "Demonio de Tasmania",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "orig-017",
+      "type": "answer",
+      "category": "Cómic",
+      "question": "¿Quién creó a...?",
+      "options": [
+        {
+          "text": "Jack Ryan",
+          "answer": "Tom Clancy"
+        },
+        {
+          "text": "Astérix",
+          "answer": "Goscinny y Uderzo"
+        },
+        {
+          "text": "James Bond",
+          "answer": "Ian Fleming"
+        },
+        {
+          "text": "Robert Langdon",
+          "answer": "Dan Brown"
+        },
+        {
+          "text": "The Spirit",
+          "answer": "Will Eisner"
+        },
+        {
+          "text": "Dick Tracy",
+          "answer": "Chester Gould"
+        },
+        {
+          "text": "Mortadelo y Filemón",
+          "answer": "F. Ibáñez"
+        },
+        {
+          "text": "Los pitufos",
+          "answer": "Peyo"
+        },
+        {
+          "text": "Spiderman",
+          "answer": "Stan Lee"
+        },
+        {
+          "text": "Batman",
+          "answer": "Bob Kane"
+        }
+      ]
+    },
+    {
+      "id": "orig-018",
+      "type": "answer",
+      "category": "Astronomía",
+      "question": "¿A qué constelación pertenece cada estrella?",
+      "options": [
+        {
+          "text": "Rigel",
+          "answer": "Orión"
+        },
+        {
+          "text": "Polar",
+          "answer": "Osa Menor"
+        },
+        {
+          "text": "Alcor",
+          "answer": "Osa Mayor"
+        },
+        {
+          "text": "Deneb",
+          "answer": "Cisne"
+        },
+        {
+          "text": "Arturo",
+          "answer": "Boyero"
+        },
+        {
+          "text": "Cástor",
+          "answer": "Géminis"
+        },
+        {
+          "text": "Aldebarán",
+          "answer": "Tauro"
+        },
+        {
+          "text": "Sirio",
+          "answer": "Can Mayor"
+        },
+        {
+          "text": "Altair",
+          "answer": "Águila"
+        },
+        {
+          "text": "Vega",
+          "answer": "Lira"
+        }
+      ]
+    },
+    {
+      "id": "orig-019",
+      "category": "Historia",
+      "question": "¿Ocurrió en 1917?",
+      "options": [
+        {
+          "text": "Fallece Ferdinand von Zeppelin",
+          "correct": true
+        },
+        {
+          "text": "Nace Pablo Ruiz Picasso",
+          "correct": false,
+          "info": "1881"
+        },
+        {
+          "text": "Comienza la Segunda Guerra Mundial",
+          "correct": false,
+          "info": "1939"
+        },
+        {
+          "text": "Invención de la televisión",
+          "correct": false
+        },
+        {
+          "text": "Se aparece la Virgen de Fátima",
+          "correct": true
+        },
+        {
+          "text": "Marie Curie gana el Premio Nobel",
+          "correct": false,
+          "info": "1903 y 1911"
+        },
+        {
+          "text": "Es ejecutada Mata Hari",
+          "correct": true
+        },
+        {
+          "text": "Primera revolución rusa",
+          "correct": true
+        },
+        {
+          "text": "Finlandia se independiza",
+          "correct": true
+        },
+        {
+          "text": "Nace Eva Perón",
+          "correct": false,
+          "info": "1919"
+        }
+      ]
+    },
+    {
+      "id": "orig-020",
+      "type": "answer",
+      "category": "Música",
+      "question": "¿Por qué instrumento se le conoce principalmente?",
+      "options": [
+        {
+          "text": "Eric Clapton",
+          "answer": "Guitarra"
+        },
+        {
+          "text": "Louis Armstrong",
+          "answer": "Trompeta"
+        },
+        {
+          "text": "Elton John",
+          "answer": "Piano"
+        },
+        {
+          "text": "John Deacon",
+          "answer": "Bajo"
+        },
+        {
+          "text": "Duke Ellington",
+          "answer": "Piano"
+        },
+        {
+          "text": "Jimi Hendrix",
+          "answer": "Guitarra"
+        },
+        {
+          "text": "Ara Malikian",
+          "answer": "Violín"
+        },
+        {
+          "text": "Jean-Michel Jarre",
+          "answer": "Teclados"
+        },
+        {
+          "text": "Glenn Miller",
+          "answer": "Trombón"
+        },
+        {
+          "text": "Ringo Starr",
+          "answer": "Batería"
+        }
+      ]
+    },
+    {
+      "id": "orig-021",
+      "category": "Sociedad",
+      "question": "¿Es uno de los nombres más comunes de hombre en España? (2020)",
+      "options": [
+        {
+          "text": "Ramón",
+          "correct": false
+        },
+        {
+          "text": "David",
+          "correct": true
+        },
+        {
+          "text": "Sergio",
+          "correct": false
+        },
+        {
+          "text": "Alberto",
+          "correct": false
+        },
+        {
+          "text": "José Luis",
+          "correct": true
+        },
+        {
+          "text": "Antonio",
+          "correct": true
+        },
+        {
+          "text": "Juan",
+          "correct": true
+        },
+        {
+          "text": "Kevin",
+          "correct": false
+        },
+        {
+          "text": "Pedro",
+          "correct": false
+        },
+        {
+          "text": "Jonathan",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "orig-022",
+      "type": "answer",
+      "category": "Cuerpo humano",
+      "question": "¿Qué órgano del cuerpo...?",
+      "options": [
+        {
+          "text": "Bombea sangre",
+          "answer": "Corazón"
+        },
+        {
+          "text": "Es el más grande",
+          "answer": "La piel"
+        },
+        {
+          "text": "Es el segundo más grande",
+          "answer": "Hígado"
+        },
+        {
+          "text": "Produce insulina",
+          "answer": "Páncreas"
+        },
+        {
+          "text": "Desarrolla ovocitos",
+          "answer": "Ovarios"
+        },
+        {
+          "text": "Permite la entrada de oxígeno",
+          "answer": "Pulmones"
+        },
+        {
+          "text": "Controla el sistema nervioso central",
+          "answer": "Cerebro"
+        },
+        {
+          "text": "Se nota visiblemente cuando está inflamado",
+          "answer": "Apéndice"
+        },
+        {
+          "text": "Almacena lo producido por el riñón",
+          "answer": "Vejiga"
+        },
+        {
+          "text": "Tiene aproximadamente 12 cm y forma de alubia",
+          "answer": "Riñón"
+        }
+      ]
+    },
+    {
+      "id": "orig-023",
+      "type": "answer",
+      "category": "Lengua",
+      "question": "¿Qué sinónimo de estas palabras acaba en -cia?",
+      "options": [
+        {
+          "text": "Disparidad, oposición",
+          "answer": "Diferencia"
+        },
+        {
+          "text": "Ambición, usura",
+          "answer": "Codicia"
+        },
+        {
+          "text": "Equidad, arbitraje",
+          "answer": "Justicia"
+        },
+        {
+          "text": "Fingida, imaginaria",
+          "answer": "Ficticia"
+        },
+        {
+          "text": "Vivienda, alcoba",
+          "answer": "Estancia"
+        },
+        {
+          "text": "Opinión, convicción",
+          "answer": "Creencia"
+        },
+        {
+          "text": "Dimisión, abandono",
+          "answer": "Renuncia"
+        },
+        {
+          "text": "Tocología, embriología",
+          "answer": "Obstetricia"
+        },
+        {
+          "text": "Premura, accidente",
+          "answer": "Emergencia"
+        },
+        {
+          "text": "Orden, sucesión",
+          "answer": "Secuencia"
+        }
+      ]
+    },
+    {
+      "id": "orig-024",
+      "type": "answer",
+      "category": "Literatura",
+      "question": "¿A qué novela (o serie de novelas) pertenece...?",
+      "options": [
+        {
+          "text": "Ankh-Morpork",
+          "answer": "Mundodisco"
+        },
+        {
+          "text": "Daenerys Targaryen",
+          "answer": "Canción de hielo y fuego"
+        },
+        {
+          "text": "Rohan",
+          "answer": "El Señor de los Anillos"
+        },
+        {
+          "text": "Señor Tumnus",
+          "answer": "Las Crónicas de Narnia"
+        },
+        {
+          "text": "Isla de Roke y Ged",
+          "answer": "Terramar"
+        },
+        {
+          "text": "Isabella, Edward y Jacob",
+          "answer": "Crepúsculo"
+        },
+        {
+          "text": "Dobby",
+          "answer": "Harry Potter"
+        },
+        {
+          "text": "Un aletiómetro",
+          "answer": "La materia oscura"
+        },
+        {
+          "text": "Rolando Deschain de Gilead",
+          "answer": "La Torre Oscura"
+        },
+        {
+          "text": "Grover Underwood",
+          "answer": "Percy Jackson"
+        }
+      ]
+    },
+    {
+      "id": "orig-025",
+      "type": "answer",
+      "category": "Astronomía",
+      "question": "¿A qué planeta pertenece esta luna o satélite natural?",
+      "options": [
+        {
+          "text": "Luna",
+          "answer": "Tierra"
+        },
+        {
+          "text": "Rea",
+          "answer": "Saturno"
+        },
+        {
+          "text": "Deimos",
+          "answer": "Marte"
+        },
+        {
+          "text": "Titán",
+          "answer": "Saturno"
+        },
+        {
+          "text": "Fobos",
+          "answer": "Marte"
+        },
+        {
+          "text": "Ganimedes",
+          "answer": "Júpiter"
+        },
+        {
+          "text": "Tritón",
+          "answer": "Neptuno"
+        },
+        {
+          "text": "Europa",
+          "answer": "Júpiter"
+        },
+        {
+          "text": "Titania",
+          "answer": "Urano"
+        },
+        {
+          "text": "Ío",
+          "answer": "Júpiter"
+        }
+      ]
+    },
+    {
+      "id": "orig-026",
+      "type": "answer",
+      "category": "Música",
+      "question": "¿En qué país nació...?",
+      "options": [
+        {
+          "text": "Johann Sebastian Bach",
+          "answer": "Alemania"
+        },
+        {
+          "text": "Leonard Bernstein",
+          "answer": "Estados Unidos"
+        },
+        {
+          "text": "Wolfgang Amadeus Mozart",
+          "answer": "Austria"
+        },
+        {
+          "text": "Claudio Monteverdi",
+          "answer": "Italia"
+        },
+        {
+          "text": "Claude Debussy",
+          "answer": "Francia"
+        },
+        {
+          "text": "Piotr Ilich Chaikovski",
+          "answer": "Rusia"
+        },
+        {
+          "text": "Frédéric Chopin",
+          "answer": "Polonia"
+        },
+        {
+          "text": "Johannes Brahms",
+          "answer": "Alemania"
+        },
+        {
+          "text": "Joseph Haydn",
+          "answer": "Austria"
+        },
+        {
+          "text": "Richard Wagner",
+          "answer": "Alemania"
+        }
+      ]
+    },
+    {
+      "id": "orig-027",
+      "type": "answer",
+      "category": "Geografía",
+      "question": "¿Cuántas horas de diferencia +/- hay respecto a España en abril?",
+      "options": [
+        {
+          "text": "Ciudad de México",
+          "answer": "-8"
+        },
+        {
+          "text": "Inglaterra",
+          "answer": "-1"
+        },
+        {
+          "text": "Francia",
+          "answer": "0"
+        },
+        {
+          "text": "Nueva York",
+          "answer": "-6"
+        },
+        {
+          "text": "Sudáfrica",
+          "answer": "0"
+        },
+        {
+          "text": "Japón",
+          "answer": "+7"
+        },
+        {
+          "text": "California",
+          "answer": "-9"
+        },
+        {
+          "text": "Moscú",
+          "answer": "+1"
+        },
+        {
+          "text": "Portugal",
+          "answer": "-1"
+        },
+        {
+          "text": "Chile",
+          "answer": "-5"
+        }
+      ]
+    },
+    {
+      "id": "orig-028",
+      "type": "answer",
+      "category": "Cuerpo humano",
+      "question": "¿De qué estructura del cuerpo forman parte estos huesos?",
+      "options": [
+        {
+          "text": "Esternón",
+          "answer": "Tórax"
+        },
+        {
+          "text": "Fémur",
+          "answer": "Piernas"
+        },
+        {
+          "text": "Yunque",
+          "answer": "Oído interno"
+        },
+        {
+          "text": "Vómer",
+          "answer": "Cara"
+        },
+        {
+          "text": "Esfenoides",
+          "answer": "Cráneo"
+        },
+        {
+          "text": "Palatino",
+          "answer": "Cara"
+        },
+        {
+          "text": "Axis",
+          "answer": "Columna"
+        },
+        {
+          "text": "Metatarsianos",
+          "answer": "Piernas"
+        },
+        {
+          "text": "Húmero",
+          "answer": "Brazos"
+        },
+        {
+          "text": "Cóccix",
+          "answer": "Columna"
+        }
+      ]
+    },
+    {
+      "id": "orig-029",
+      "type": "choice",
+      "category": "Animales",
+      "question": "¿Es un animal marsupial, felino o fantástico?",
+      "labels": [
+        "Marsupial",
+        "Felino",
+        "Fantástico"
+      ],
+      "options": [
+        {
+          "text": "Kraken",
+          "label": "Fantástico"
+        },
+        {
+          "text": "Serval",
+          "label": "Felino"
+        },
+        {
+          "text": "Zarigüeya",
+          "label": "Marsupial"
+        },
+        {
+          "text": "Demonio de Tasmania",
+          "label": "Marsupial"
+        },
+        {
+          "text": "Pegaso",
+          "label": "Fantástico"
+        },
+        {
+          "text": "Lince",
+          "label": "Felino"
+        },
+        {
+          "text": "Canguro",
+          "label": "Marsupial"
+        },
+        {
+          "text": "Puma",
+          "label": "Felino"
+        },
+        {
+          "text": "Marsupilami",
+          "label": "Fantástico"
+        },
+        {
+          "text": "Huiña",
+          "label": "Felino"
+        }
+      ]
+    },
+    {
+      "id": "orig-030",
+      "type": "answer",
+      "category": "Historia",
+      "question": "Ordena estos países según la concesión del sufragio femenino (1º el más antiguo)",
+      "options": [
+        {
+          "text": "Nueva Zelanda",
+          "answer": "1"
+        },
+        {
+          "text": "Australia",
+          "answer": "2"
+        },
+        {
+          "text": "Finlandia",
+          "answer": "3"
+        },
+        {
+          "text": "Alemania",
+          "answer": "4"
+        },
+        {
+          "text": "Países Bajos",
+          "answer": "5"
+        },
+        {
+          "text": "Turkmenistán",
+          "answer": "6"
+        },
+        {
+          "text": "Francia",
+          "answer": "7"
+        },
+        {
+          "text": "Irak",
+          "answer": "8"
+        },
+        {
+          "text": "Liechtenstein",
+          "answer": "9"
+        },
+        {
+          "text": "Kuwait",
+          "answer": "10"
+        }
+      ]
+    },
+    {
+      "id": "orig-031",
+      "type": "answer",
+      "category": "Ciencia",
+      "question": "¿Qué se mide mediante esta unidad?",
+      "options": [
+        {
+          "text": "Mach",
+          "answer": "Velocidad"
+        },
+        {
+          "text": "Kelvin",
+          "answer": "Temperatura"
+        },
+        {
+          "text": "Decibelio",
+          "answer": "Volumen"
+        },
+        {
+          "text": "Pascal",
+          "answer": "Presión"
+        },
+        {
+          "text": "Voltio",
+          "answer": "Voltaje"
+        },
+        {
+          "text": "Celsius",
+          "answer": "Temperatura"
+        },
+        {
+          "text": "Candela",
+          "answer": "Luminosidad"
+        },
+        {
+          "text": "Bar",
+          "answer": "Presión"
+        },
+        {
+          "text": "Lux",
+          "answer": "Iluminación"
+        },
+        {
+          "text": "Fahrenheit",
+          "answer": "Temperatura"
+        }
+      ]
+    },
+    {
+      "id": "orig-032",
+      "type": "answer",
+      "category": "Marcas",
+      "question": "¿Cuál es el país de origen de esta marca?",
+      "options": [
+        {
+          "text": "Tata",
+          "answer": "India"
+        },
+        {
+          "text": "Puma",
+          "answer": "Alemania"
+        },
+        {
+          "text": "Samsung",
+          "answer": "Corea del Sur"
+        },
+        {
+          "text": "Lacoste",
+          "answer": "Francia"
+        },
+        {
+          "text": "Hyundai",
+          "answer": "Corea del Sur"
+        },
+        {
+          "text": "Abercrombie & Fitch",
+          "answer": "Estados Unidos"
+        },
+        {
+          "text": "Adidas",
+          "answer": "Alemania"
+        },
+        {
+          "text": "Philips",
+          "answer": "Países Bajos"
+        },
+        {
+          "text": "Asus",
+          "answer": "Taiwán"
+        },
+        {
+          "text": "Electrolux",
+          "answer": "Suecia"
+        }
+      ]
+    },
+    {
+      "id": "orig-033",
+      "type": "answer",
+      "category": "Animales",
+      "question": "¿Qué animal es...?",
+      "options": [
+        {
+          "text": "El más rápido en tierra",
+          "answer": "Guepardo"
+        },
+        {
+          "text": "El terrestre más pesado",
+          "answer": "Elefante africano"
+        },
+        {
+          "text": "El más grande",
+          "answer": "Ballena azul"
+        },
+        {
+          "text": "El terrestre más alto",
+          "answer": "Jirafa"
+        },
+        {
+          "text": "El roedor más grande",
+          "answer": "Capibara"
+        },
+        {
+          "text": "La serpiente más larga",
+          "answer": "Pitón"
+        },
+        {
+          "text": "El pájaro más grande",
+          "answer": "Avestruz"
+        },
+        {
+          "text": "El mamífero más pequeño",
+          "answer": "Musarañita"
+        },
+        {
+          "text": "El pájaro más pequeño",
+          "answer": "Colibrí zunzuncito"
+        },
+        {
+          "text": "El reptil más grande",
+          "answer": "Cocodrilo marino"
+        }
+      ]
+    },
+    {
+      "id": "orig-034",
+      "category": "Comida y bebida",
+      "question": "¿Se usa para crear una bebida alcohólica?",
+      "options": [
+        {
+          "text": "Lúpulo",
+          "correct": true,
+          "info": "Cerveza"
+        },
+        {
+          "text": "Malta",
+          "correct": true
+        },
+        {
+          "text": "Agave",
+          "correct": true,
+          "info": "Tequila y mezcal"
+        },
+        {
+          "text": "Berenjena",
+          "correct": false
+        },
+        {
+          "text": "Tupinambo",
+          "correct": false
+        },
+        {
+          "text": "Maíz",
+          "correct": true,
+          "info": "Bourbon"
+        },
+        {
+          "text": "Caña de azúcar",
+          "correct": true,
+          "info": "Ron"
+        },
+        {
+          "text": "Zanahoria",
+          "correct": false
+        },
+        {
+          "text": "Bayas de enebro",
+          "correct": true,
+          "info": "Ginebra"
+        },
+        {
+          "text": "Manzana",
+          "correct": true,
+          "info": "Sidra"
+        }
+      ]
+    },
+    {
+      "id": "orig-035",
+      "type": "answer",
+      "category": "Cultura general",
+      "question": "Número de...",
+      "options": [
+        {
+          "text": "Grados Fahrenheit equivalentes a 0 grados Celsius",
+          "answer": "32"
+        },
+        {
+          "text": "Lenguas oficiales en España",
+          "answer": "4"
+        },
+        {
+          "text": "Pecados capitales",
+          "answer": "7"
+        },
+        {
+          "text": "Trabajos de Heracles",
+          "answer": "12"
+        },
+        {
+          "text": "Enanitos amigos de Blancanieves",
+          "answer": "7"
+        },
+        {
+          "text": "Lados en un zocchiedro",
+          "answer": "100"
+        },
+        {
+          "text": "Círculos del Infierno según Dante",
+          "answer": "9"
+        },
+        {
+          "text": "Cartas en un test de Rorschach",
+          "answer": "10"
+        },
+        {
+          "text": "Goles para hacer un hat-trick",
+          "answer": "3"
+        },
+        {
+          "text": "Victorias de España en Eurovisión",
+          "answer": "2"
+        }
+      ]
+    },
+    {
+      "id": "orig-036",
+      "type": "answer",
+      "category": "Cine",
+      "question": "¿Qué actriz interpreta el papel principal en la película...?",
+      "options": [
+        {
+          "text": "Wonder Woman",
+          "answer": "Gal Gadot"
+        },
+        {
+          "text": "Piratas del Caribe",
+          "answer": "Keira Knightley"
+        },
+        {
+          "text": "Novia a la fuga",
+          "answer": "Julia Roberts"
+        },
+        {
+          "text": "Gravity",
+          "answer": "Sandra Bullock"
+        },
+        {
+          "text": "Moulin Rouge",
+          "answer": "Nicole Kidman"
+        },
+        {
+          "text": "The Italian Job",
+          "answer": "Charlize Theron"
+        },
+        {
+          "text": "El silencio de los corderos",
+          "answer": "Jodie Foster"
+        },
+        {
+          "text": "Alien, el octavo pasajero",
+          "answer": "Sigourney Weaver"
+        },
+        {
+          "text": "¿Quién teme a Virginia Woolf?",
+          "answer": "Elizabeth Taylor"
+        },
+        {
+          "text": "Elizabeth",
+          "answer": "Cate Blanchett"
+        }
+      ]
+    },
+    {
+      "id": "orig-037",
+      "type": "answer",
+      "category": "Botánica",
+      "question": "¿Cuál es el color principal de esta planta?",
+      "options": [
+        {
+          "text": "Tomate",
+          "answer": "Rojo"
+        },
+        {
+          "text": "Berenjena",
+          "answer": "Morado"
+        },
+        {
+          "text": "Espino falso",
+          "answer": "Naranja"
+        },
+        {
+          "text": "Pimientos maduros",
+          "answer": "Rojo"
+        },
+        {
+          "text": "Mango (pulpa)",
+          "answer": "Amarillo"
+        },
+        {
+          "text": "Flores del almendro",
+          "answer": "Blanco"
+        },
+        {
+          "text": "Baya de ginseng",
+          "answer": "Rojo"
+        },
+        {
+          "text": "Baya de goji",
+          "answer": "Rojo"
+        },
+        {
+          "text": "Lavanda",
+          "answer": "Morado"
+        },
+        {
+          "text": "Pak choi",
+          "answer": "Verde"
+        }
+      ]
+    },
+    {
+      "id": "orig-038",
+      "type": "answer",
+      "category": "Geografía",
+      "question": "¿En cuál de los siete continentes se encuentra este país?",
+      "options": [
+        {
+          "text": "Bután",
+          "answer": "Asia"
+        },
+        {
+          "text": "Marruecos",
+          "answer": "África"
+        },
+        {
+          "text": "Yibuti",
+          "answer": "África"
+        },
+        {
+          "text": "Colombia",
+          "answer": "América del Sur"
+        },
+        {
+          "text": "Islas Salomón",
+          "answer": "Oceanía"
+        },
+        {
+          "text": "México",
+          "answer": "América del Norte"
+        },
+        {
+          "text": "Guyana",
+          "answer": "América del Sur"
+        },
+        {
+          "text": "Laos",
+          "answer": "Asia"
+        },
+        {
+          "text": "Benín",
+          "answer": "África"
+        },
+        {
+          "text": "Surinam",
+          "answer": "América del Sur"
+        }
+      ]
+    },
+    {
+      "id": "orig-039",
+      "type": "answer",
+      "category": "Música",
+      "question": "¿Qué significa este término musical?",
+      "options": [
+        {
+          "text": "Andante",
+          "answer": "Moderadamente lento"
+        },
+        {
+          "text": "Arco",
+          "answer": "Tocar con el arco"
+        },
+        {
+          "text": "Con brio",
+          "answer": "Con vigor"
+        },
+        {
+          "text": "Diminuendo",
+          "answer": "Volumen decreciente"
+        },
+        {
+          "text": "Espressivo",
+          "answer": "Expresivamente"
+        },
+        {
+          "text": "Furioso",
+          "answer": "Furiosamente"
+        },
+        {
+          "text": "Mezzo",
+          "answer": "Medio"
+        },
+        {
+          "text": "Maestoso",
+          "answer": "Majestuosamente"
+        },
+        {
+          "text": "Lamentando",
+          "answer": "Melancólicamente"
+        },
+        {
+          "text": "Da capo",
+          "answer": "Volver al principio"
+        }
+      ]
+    },
+    {
+      "id": "orig-040",
+      "type": "answer",
+      "category": "Historia",
+      "question": "¿A qué antigua civilización se le asocia?",
+      "options": [
+        {
+          "text": "Aníbal",
+          "answer": "Cartago"
+        },
+        {
+          "text": "Hammurabi",
+          "answer": "Babilonia"
+        },
+        {
+          "text": "Platón",
+          "answer": "Atenas"
+        },
+        {
+          "text": "Nabucodonosor II",
+          "answer": "Babilonia"
+        },
+        {
+          "text": "Gengis Kan",
+          "answer": "Imperio Mongol"
+        },
+        {
+          "text": "Hatshepsut",
+          "answer": "Egipto"
+        },
+        {
+          "text": "Alejandro Magno",
+          "answer": "Macedonia"
+        },
+        {
+          "text": "Carlomagno",
+          "answer": "Francos"
+        },
+        {
+          "text": "Adriano",
+          "answer": "Roma"
+        },
+        {
+          "text": "Cleopatra",
+          "answer": "Egipto"
+        }
+      ]
+    },
+    {
+      "id": "orig-041",
+      "category": "Matemática",
+      "question": "¿Es un número primo?",
+      "options": [
+        {
+          "text": "2",
+          "correct": true
+        },
+        {
+          "text": "36",
+          "correct": false
+        },
+        {
+          "text": "7",
+          "correct": true
+        },
+        {
+          "text": "43",
+          "correct": true
+        },
+        {
+          "text": "61",
+          "correct": true
+        },
+        {
+          "text": "691",
+          "correct": true
+        },
+        {
+          "text": "9",
+          "correct": false,
+          "info": "3 × 3"
+        },
+        {
+          "text": "63",
+          "correct": false,
+          "info": "7 × 9"
+        },
+        {
+          "text": "5",
+          "correct": true
+        },
+        {
+          "text": "77",
+          "correct": false,
+          "info": "7 × 11"
+        }
+      ]
+    },
+    {
+      "id": "orig-042",
+      "type": "answer",
+      "category": "Música",
+      "question": "¿Cuál es el país de origen de...?",
+      "options": [
+        {
+          "text": "Ed Sheeran",
+          "answer": "Reino Unido"
+        },
+        {
+          "text": "Rosalía",
+          "answer": "España"
+        },
+        {
+          "text": "Camilo",
+          "answer": "Colombia"
+        },
+        {
+          "text": "David Guetta",
+          "answer": "Francia"
+        },
+        {
+          "text": "Avicii",
+          "answer": "Suecia"
+        },
+        {
+          "text": "Rihanna",
+          "answer": "Barbados"
+        },
+        {
+          "text": "Imagine Dragons",
+          "answer": "Estados Unidos"
+        },
+        {
+          "text": "BTS",
+          "answer": "Corea del Sur"
+        },
+        {
+          "text": "Robin Schulz",
+          "answer": "Alemania"
+        },
+        {
+          "text": "Sia",
+          "answer": "Australia"
+        }
+      ]
+    },
+    {
+      "id": "orig-043",
+      "type": "answer",
+      "category": "Comida y bebida",
+      "question": "¿A qué país se le asocia esta cerveza?",
+      "options": [
+        {
+          "text": "Sol",
+          "answer": "México"
+        },
+        {
+          "text": "Coors",
+          "answer": "Estados Unidos"
+        },
+        {
+          "text": "Budweiser",
+          "answer": "Estados Unidos"
+        },
+        {
+          "text": "Kronenbourg 1664",
+          "answer": "Francia"
+        },
+        {
+          "text": "Heineken",
+          "answer": "Países Bajos"
+        },
+        {
+          "text": "Beck's",
+          "answer": "Alemania"
+        },
+        {
+          "text": "Stella Artois",
+          "answer": "Bélgica"
+        },
+        {
+          "text": "Pilsner Urquell",
+          "answer": "República Checa"
+        },
+        {
+          "text": "Resch's",
+          "answer": "Australia"
+        },
+        {
+          "text": "Carlsberg",
+          "answer": "Dinamarca"
+        }
+      ]
+    },
+    {
+      "id": "orig-044",
+      "category": "Arte",
+      "question": "¿Es el nombre de un color?",
+      "options": [
+        {
+          "text": "Borgoña",
+          "correct": true
+        },
+        {
+          "text": "Púrpura de Tiro",
+          "correct": true
+        },
+        {
+          "text": "Mapache",
+          "correct": false
+        },
+        {
+          "text": "Índigo",
+          "correct": true
+        },
+        {
+          "text": "Petra",
+          "correct": false
+        },
+        {
+          "text": "Caqui",
+          "correct": true
+        },
+        {
+          "text": "Cerúleo",
+          "correct": true
+        },
+        {
+          "text": "Amarillo del Cairo",
+          "correct": false
+        },
+        {
+          "text": "Xanadú",
+          "correct": true
+        },
+        {
+          "text": "Malva",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "orig-045",
+      "type": "answer",
+      "category": "Cuerpo humano",
+      "question": "¿Cuál es el término que se usa cuando alguien es o tiene...?",
+      "options": [
+        {
+          "text": "Dificultades para retener la orina",
+          "answer": "Incontinencia"
+        },
+        {
+          "text": "Intolerancia al gluten",
+          "answer": "Celiaquía"
+        },
+        {
+          "text": "Disfunción eréctil",
+          "answer": "Impotencia"
+        },
+        {
+          "text": "Sensibilidad a los azúcares de la leche",
+          "answer": "Intolerancia a la lactosa"
+        },
+        {
+          "text": "Temperatura corporal alta",
+          "answer": "Fiebre"
+        },
+        {
+          "text": "Temperatura corporal baja",
+          "answer": "Hipotermia"
+        },
+        {
+          "text": "Demasiado poco oxígeno en la sangre",
+          "answer": "Hipoxemia"
+        },
+        {
+          "text": "Imposibilidad de tener hijos",
+          "answer": "Infertilidad"
+        },
+        {
+          "text": "Demasiada preocupación por las enfermedades",
+          "answer": "Hipocondría"
+        },
+        {
+          "text": "Sensibilidad a ciertas sustancias",
+          "answer": "Alergia"
+        }
+      ]
+    },
+    {
+      "id": "orig-046",
+      "type": "answer",
+      "category": "Música",
+      "question": "¿A quién se le conoce por esta canción?",
+      "options": [
+        {
+          "text": "9 to 5",
+          "answer": "Dolly Parton"
+        },
+        {
+          "text": "I Will Always Love You",
+          "answer": "Whitney Houston"
+        },
+        {
+          "text": "Wrecking Ball",
+          "answer": "Miley Cyrus"
+        },
+        {
+          "text": "Halo",
+          "answer": "Beyoncé"
+        },
+        {
+          "text": "Mercedes Benz",
+          "answer": "Janis Joplin"
+        },
+        {
+          "text": "My Heart Will Go On",
+          "answer": "Céline Dion"
+        },
+        {
+          "text": "Someone Like You",
+          "answer": "Adele"
+        },
+        {
+          "text": "Imagine",
+          "answer": "John Lennon"
+        },
+        {
+          "text": "I'm on Fire",
+          "answer": "Bruce Springsteen"
+        },
+        {
+          "text": "Jump",
+          "answer": "Van Halen"
+        }
+      ]
+    },
+    {
+      "id": "orig-047",
+      "type": "answer",
+      "category": "Televisión",
+      "question": "¿En qué serie de televisión aparece...?",
+      "options": [
+        {
+          "text": "La familia Ingalls",
+          "answer": "La casa de la pradera"
+        },
+        {
+          "text": "La Casa Baratheon",
+          "answer": "Juego de Tronos"
+        },
+        {
+          "text": "La familia Ewing",
+          "answer": "Dallas"
+        },
+        {
+          "text": "Carrie, Samantha, Charlotte y Miranda",
+          "answer": "Sexo en Nueva York"
+        },
+        {
+          "text": "Las familias DiMeo y Lupertazzi",
+          "answer": "Los Soprano"
+        },
+        {
+          "text": "La familia Geller",
+          "answer": "Friends"
+        },
+        {
+          "text": "Zeb, Luke y Laura",
+          "answer": "La conquista del Oeste"
+        },
+        {
+          "text": "La familia Forrester",
+          "answer": "Belleza y poder"
+        },
+        {
+          "text": "La familia Griffin",
+          "answer": "Padre de familia"
+        },
+        {
+          "text": "La familia Shelby",
+          "answer": "Peaky Blinders"
+        }
+      ]
+    },
+    {
+      "id": "orig-048",
+      "type": "answer",
+      "category": "Arte",
+      "question": "¿Cuál es el término artístico para...?",
+      "options": [
+        {
+          "text": "Un cuadro compuesto de dos partes",
+          "answer": "Díptico"
+        },
+        {
+          "text": "Pintura sobre dos capas de mortero de cal",
+          "answer": "Fresco"
+        },
+        {
+          "text": "Vista previa de una exposición de arte",
+          "answer": "Vernissage"
+        },
+        {
+          "text": "Personas o animales que animan una escena",
+          "answer": "Staffage"
+        },
+        {
+          "text": "Collage tridimensional",
+          "answer": "Ensamblaje"
+        },
+        {
+          "text": "Escribir con letra bella y correctamente formada",
+          "answer": "Caligrafía"
+        },
+        {
+          "text": "Superficie plana para mezclar las pinturas",
+          "answer": "Paleta"
+        },
+        {
+          "text": "Pintura de objetos inanimados",
+          "answer": "Naturaleza muerta"
+        },
+        {
+          "text": "Técnica que intenta engañar a la vista",
+          "answer": "Trampantojo"
+        },
+        {
+          "text": "Soporte para los lienzos",
+          "answer": "Caballete"
+        }
+      ]
+    },
+    {
+      "id": "orig-049",
+      "type": "answer",
+      "category": "Música",
+      "question": "A este dúo musical también se le conoce como...",
+      "options": [
+        {
+          "text": "Vince Clarke y Andy Bell",
+          "answer": "Erasure"
+        },
+        {
+          "text": "Lucía y Joaquín Galán",
+          "answer": "Pimpinela"
+        },
+        {
+          "text": "Annie Lennox y Dave Stewart",
+          "answer": "Eurythmics"
+        },
+        {
+          "text": "Manuel de la Calva y Ramón Arcusa",
+          "answer": "El Dúo Dinámico"
+        },
+        {
+          "text": "Roland Orzabal y Curt Smith",
+          "answer": "Tears for Fears"
+        },
+        {
+          "text": "Per Gessle y Marie Fredriksson",
+          "answer": "Roxette"
+        },
+        {
+          "text": "George Michael y Andrew Ridgeley",
+          "answer": "Wham!"
+        },
+        {
+          "text": "Thomas Bangalter y Guy-Manuel de Homem-Christo",
+          "answer": "Daft Punk"
+        },
+        {
+          "text": "Neil Tennant y Chris Lowe",
+          "answer": "Pet Shop Boys"
+        },
+        {
+          "text": "Manolo García y Quimi Portet",
+          "answer": "El Último de la Fila"
+        }
+      ]
+    },
+    {
+      "id": "orig-050",
+      "type": "choice",
+      "category": "Cine",
+      "question": "¿Quién es el director de esta película, Scorsese, Coppola o Spielberg?",
+      "labels": [
+        "Scorsese",
+        "Coppola",
+        "Spielberg"
+      ],
+      "options": [
+        {
+          "text": "Tiburón",
+          "label": "Spielberg"
+        },
+        {
+          "text": "Taxi Driver",
+          "label": "Scorsese"
+        },
+        {
+          "text": "El padrino",
+          "label": "Coppola"
+        },
+        {
+          "text": "La lista de Schindler",
+          "label": "Spielberg"
+        },
+        {
+          "text": "E.T., el extraterrestre",
+          "label": "Spielberg"
+        },
+        {
+          "text": "Infiltrados",
+          "label": "Scorsese"
+        },
+        {
+          "text": "El color púrpura",
+          "label": "Spielberg"
+        },
+        {
+          "text": "Apocalypse Now",
+          "label": "Coppola"
+        },
+        {
+          "text": "La edad de la inocencia",
+          "label": "Scorsese"
+        },
+        {
+          "text": "Drácula, de Bram Stoker",
+          "label": "Coppola"
+        }
+      ]
+    },
+    {
+      "id": "orig-051",
+      "type": "answer",
+      "category": "Arte",
+      "question": "¿En qué ciudad se puede encontrar esta obra de arte?",
+      "options": [
+        {
+          "text": "Mona Lisa",
+          "answer": "París"
+        },
+        {
+          "text": "El nacimiento de Venus",
+          "answer": "Florencia"
+        },
+        {
+          "text": "Un baño en Asnières",
+          "answer": "Londres"
+        },
+        {
+          "text": "El grito",
+          "answer": "Oslo"
+        },
+        {
+          "text": "Guernica",
+          "answer": "Madrid"
+        },
+        {
+          "text": "La creación de Adán",
+          "answer": "Ciudad del Vaticano"
+        },
+        {
+          "text": "La última cena",
+          "answer": "Milán"
+        },
+        {
+          "text": "La noche estrellada",
+          "answer": "Nueva York"
+        },
+        {
+          "text": "La ronda de noche",
+          "answer": "Ámsterdam"
+        },
+        {
+          "text": "La persistencia de la memoria",
+          "answer": "Nueva York"
+        }
+      ]
+    },
+    {
+      "id": "orig-052",
+      "type": "answer",
+      "category": "Cine",
+      "question": "¿Qué actor tiene el papel principal en...?",
+      "options": [
+        {
+          "text": "La La Land",
+          "answer": "Ryan Gosling"
+        },
+        {
+          "text": "El discurso del rey",
+          "answer": "Colin Firth"
+        },
+        {
+          "text": "Lost in Translation",
+          "answer": "Bill Murray"
+        },
+        {
+          "text": "Una mente maravillosa",
+          "answer": "Russell Crowe"
+        },
+        {
+          "text": "Tootsie",
+          "answer": "Dustin Hoffman"
+        },
+        {
+          "text": "Taxi Driver",
+          "answer": "Robert De Niro"
+        },
+        {
+          "text": "En busca de la felicidad",
+          "answer": "Will Smith"
+        },
+        {
+          "text": "Algo para recordar",
+          "answer": "Tom Hanks"
+        },
+        {
+          "text": "Jungla de cristal",
+          "answer": "Bruce Willis"
+        },
+        {
+          "text": "Bailando con lobos",
+          "answer": "Kevin Costner"
+        }
+      ]
+    },
+    {
+      "id": "orig-053",
+      "type": "answer",
+      "category": "Cine",
+      "question": "Ordena cronológicamente estas películas de Johnny Depp (1º la más antigua)",
+      "options": [
+        {
+          "text": "Pesadilla en Elm Street",
+          "answer": "1"
+        },
+        {
+          "text": "Platoon",
+          "answer": "2"
+        },
+        {
+          "text": "Eduardo Manostijeras",
+          "answer": "3"
+        },
+        {
+          "text": "¿A quién ama Gilbert Grape?",
+          "answer": "4"
+        },
+        {
+          "text": "Sleepy Hollow",
+          "answer": "5"
+        },
+        {
+          "text": "Piratas del Caribe: La maldición de la Perla Negra",
+          "answer": "6"
+        },
+        {
+          "text": "Charlie y la fábrica de chocolate",
+          "answer": "7"
+        },
+        {
+          "text": "Alicia en el País de las Maravillas",
+          "answer": "8"
+        },
+        {
+          "text": "Into the Woods",
+          "answer": "9"
+        },
+        {
+          "text": "Animales Fantásticos: Los crímenes de Grindelwald",
+          "answer": "10"
+        }
+      ]
+    },
+    {
+      "id": "orig-054",
+      "type": "answer",
+      "category": "Cine",
+      "question": "¿Con qué película se relacionan estas canciones?",
+      "options": [
+        {
+          "text": "Eminem: Lose Yourself",
+          "answer": "8 Millas"
+        },
+        {
+          "text": "Pharrell Williams: Happy",
+          "answer": "Gru 2: Mi villano favorito"
+        },
+        {
+          "text": "Keala Settle: This is Me",
+          "answer": "El Gran Showman"
+        },
+        {
+          "text": "Annie Lennox: Into the West",
+          "answer": "El Señor de los Anillos: el Retorno del Rey"
+        },
+        {
+          "text": "Roxette: It Must Have Been Love",
+          "answer": "Pretty Woman"
+        },
+        {
+          "text": "Idina Menzel: Let It Go",
+          "answer": "Frozen"
+        },
+        {
+          "text": "Céline Dion: My Heart Will Go On",
+          "answer": "Titanic"
+        },
+        {
+          "text": "Survivor: Eye of the Tiger",
+          "answer": "Rocky III"
+        },
+        {
+          "text": "Nine Inch Nails: The Perfect Drug",
+          "answer": "Carretera perdida"
+        },
+        {
+          "text": "Elton John: Can You Feel the Love Tonight",
+          "answer": "El Rey León"
+        }
+      ]
+    },
+    {
+      "id": "orig-055",
+      "category": "Historia",
+      "question": "¿Es cierto que...?",
+      "options": [
+        {
+          "text": "James Cook encontró el paso del Noroeste",
+          "correct": false
+        },
+        {
+          "text": "Magallanes alcanzó las Islas Molucas",
+          "correct": false,
+          "info": "Murió antes, en Filipinas"
+        },
+        {
+          "text": "Edmund Hillary coronó el Everest",
+          "correct": true
+        },
+        {
+          "text": "Yuri Gagarin completó una órbita a la Tierra",
+          "correct": true
+        },
+        {
+          "text": "Robert Scott llegó al Polo Sur",
+          "correct": true,
+          "info": "Llegó segundo, y murió al volver"
+        },
+        {
+          "text": "Charles Darwin visitó la India a bordo del Beagle",
+          "correct": false
+        },
+        {
+          "text": "Amundsen llegó al Polo Sur",
+          "correct": true
+        },
+        {
+          "text": "Amundsen llegó al Polo Norte",
+          "correct": true
+        },
+        {
+          "text": "David Livingstone visitó el lago Malaui",
+          "correct": true
+        },
+        {
+          "text": "Marco Polo volvió de China",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "orig-056",
+      "type": "answer",
+      "category": "Cine",
+      "question": "¿Quién es el director de esta película?",
+      "options": [
+        {
+          "text": "El hobbit",
+          "answer": "Peter Jackson"
+        },
+        {
+          "text": "Avatar",
+          "answer": "James Cameron"
+        },
+        {
+          "text": "Ciudadano Kane",
+          "answer": "Orson Welles"
+        },
+        {
+          "text": "La vida es bella",
+          "answer": "Roberto Benigni"
+        },
+        {
+          "text": "Bajo el peso de la ley",
+          "answer": "Jim Jarmusch"
+        },
+        {
+          "text": "Yojimbo",
+          "answer": "Akira Kurosawa"
+        },
+        {
+          "text": "Tienes un e-mail",
+          "answer": "Nora Ephron"
+        },
+        {
+          "text": "O Brother, Where Art Thou?",
+          "answer": "Joel y Ethan Coen"
+        },
+        {
+          "text": "El caso Bourne",
+          "answer": "Doug Liman"
+        },
+        {
+          "text": "Tenet",
+          "answer": "Christopher Nolan"
+        }
+      ]
+    },
+    {
+      "id": "orig-057",
+      "category": "Geografía",
+      "question": "¿Es el inglés el idioma oficial de...?",
+      "options": [
+        {
+          "text": "Cuba",
+          "correct": false
+        },
+        {
+          "text": "Australia",
+          "correct": true
+        },
+        {
+          "text": "Granada",
+          "correct": true
+        },
+        {
+          "text": "Sudáfrica",
+          "correct": true
+        },
+        {
+          "text": "Tanzania",
+          "correct": true
+        },
+        {
+          "text": "Malta",
+          "correct": true
+        },
+        {
+          "text": "Malasia",
+          "correct": false
+        },
+        {
+          "text": "Ghana",
+          "correct": true
+        },
+        {
+          "text": "Gabón",
+          "correct": false
+        },
+        {
+          "text": "Kuwait",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "orig-058",
+      "type": "answer",
+      "category": "Geografía",
+      "question": "Ordena estos países según su tamaño (1º el más pequeño)",
+      "options": [
+        {
+          "text": "San Marino",
+          "answer": "1"
+        },
+        {
+          "text": "Andorra",
+          "answer": "2"
+        },
+        {
+          "text": "Chipre",
+          "answer": "3"
+        },
+        {
+          "text": "Montenegro",
+          "answer": "4"
+        },
+        {
+          "text": "Bélgica",
+          "answer": "5"
+        },
+        {
+          "text": "Dinamarca",
+          "answer": "6"
+        },
+        {
+          "text": "Irlanda",
+          "answer": "7"
+        },
+        {
+          "text": "Bangladesh",
+          "answer": "8"
+        },
+        {
+          "text": "Polonia",
+          "answer": "9"
+        },
+        {
+          "text": "Suecia",
+          "answer": "10"
+        }
+      ]
+    },
+    {
+      "id": "orig-059",
+      "type": "choice",
+      "category": "Música",
+      "question": "¿Es un instrumento de cuerda frotada, de cuerda pulsada o de viento?",
+      "labels": [
+        "Cuerda frotada",
+        "Cuerda pulsada",
+        "Viento"
+      ],
+      "options": [
+        {
+          "text": "Erhu",
+          "label": "Cuerda frotada"
+        },
+        {
+          "text": "Corneta",
+          "label": "Viento"
+        },
+        {
+          "text": "Zanfona",
+          "label": "Cuerda frotada"
+        },
+        {
+          "text": "Laúd",
+          "label": "Cuerda pulsada"
+        },
+        {
+          "text": "Arpa",
+          "label": "Cuerda pulsada"
+        },
+        {
+          "text": "Sousafón",
+          "label": "Viento"
+        },
+        {
+          "text": "Bombardino",
+          "label": "Viento"
+        },
+        {
+          "text": "Sarangui",
+          "label": "Cuerda frotada"
+        },
+        {
+          "text": "Mandolina",
+          "label": "Cuerda pulsada"
+        },
+        {
+          "text": "Oboe",
+          "label": "Viento"
+        }
+      ]
+    },
+    {
+      "id": "orig-060",
+      "type": "choice",
+      "category": "Banderas",
+      "question": "¿Cuál es el color de la cruz de esta bandera: rojo, blanco o amarillo?",
+      "labels": [
+        "Rojo",
+        "Blanco",
+        "Amarillo"
+      ],
+      "options": [
+        {
+          "text": "Inglaterra",
+          "label": "Rojo"
+        },
+        {
+          "text": "Suiza",
+          "label": "Blanco"
+        },
+        {
+          "text": "Burundi",
+          "label": "Blanco"
+        },
+        {
+          "text": "Escocia",
+          "label": "Blanco"
+        },
+        {
+          "text": "Alabama",
+          "label": "Rojo"
+        },
+        {
+          "text": "República Dominicana",
+          "label": "Blanco"
+        },
+        {
+          "text": "Suecia",
+          "label": "Amarillo"
+        },
+        {
+          "text": "Jamaica",
+          "label": "Amarillo"
+        },
+        {
+          "text": "Islas Shetland",
+          "label": "Blanco"
+        },
+        {
+          "text": "Georgia",
+          "label": "Rojo"
+        }
+      ]
+    },
+    {
+      "id": "orig-061",
+      "type": "answer",
+      "category": "Ciencia",
+      "question": "¿Cuál es el término que denomina...?",
+      "options": [
+        {
+          "text": "Una verdad irrefutable",
+          "answer": "Axioma"
+        },
+        {
+          "text": "Media esfera",
+          "answer": "Hemisferio"
+        },
+        {
+          "text": "La masa de gas y partículas en el espacio",
+          "answer": "Nebulosa"
+        },
+        {
+          "text": "La variante de un elemento",
+          "answer": "Isótopo"
+        },
+        {
+          "text": "La conexión entre dos variables",
+          "answer": "Correlación"
+        },
+        {
+          "text": "El conocimiento basado en la experiencia",
+          "answer": "Empirismo"
+        },
+        {
+          "text": "Un enunciado que aún no ha sido verificado",
+          "answer": "Hipótesis"
+        },
+        {
+          "text": "El desorden en la termodinámica",
+          "answer": "Entropía"
+        },
+        {
+          "text": "Lo referente a los sueños",
+          "answer": "Onírico"
+        },
+        {
+          "text": "Un número divisible solo por 1 y por sí mismo",
+          "answer": "Primo"
+        }
+      ]
+    },
+    {
+      "id": "orig-062",
+      "type": "answer",
+      "category": "Marcas",
+      "question": "¿Qué marca ha hecho conocido este eslogan?",
+      "options": [
+        {
+          "text": "I'm lovin' it",
+          "answer": "McDonald's"
+        },
+        {
+          "text": "Ahora la suciedad está en el agua",
+          "answer": "Wipp Express"
+        },
+        {
+          "text": "El turrón más caro del mundo",
+          "answer": "Turrón 1880"
+        },
+        {
+          "text": "Hay cosas que el dinero no puede comprar",
+          "answer": "Mastercard"
+        },
+        {
+          "text": "Te da alas",
+          "answer": "Red Bull"
+        },
+        {
+          "text": "El chocolate que se derrite en tu boca, no en tu mano",
+          "answer": "M&M's"
+        },
+        {
+          "text": "Connecting People",
+          "answer": "Nokia"
+        },
+        {
+          "text": "Porque yo lo valgo",
+          "answer": "L'Oréal"
+        },
+        {
+          "text": "What else?",
+          "answer": "Nespresso"
+        },
+        {
+          "text": "El algodón no engaña",
+          "answer": "Tenn"
+        }
+      ]
+    },
+    {
+      "id": "orig-063",
+      "type": "answer",
+      "category": "Comida y bebida",
+      "question": "¿De qué país es este famoso chef?",
+      "options": [
+        {
+          "text": "Paul Bocuse",
+          "answer": "Francia"
+        },
+        {
+          "text": "Gordon Ramsay",
+          "answer": "Reino Unido"
+        },
+        {
+          "text": "Massimo Bottura",
+          "answer": "Italia"
+        },
+        {
+          "text": "Grant Achatz",
+          "answer": "Estados Unidos"
+        },
+        {
+          "text": "Joël Robuchon",
+          "answer": "Francia"
+        },
+        {
+          "text": "Virgilio Martínez",
+          "answer": "Perú"
+        },
+        {
+          "text": "Joan, Jordi y Josep Roca",
+          "answer": "España"
+        },
+        {
+          "text": "Andoni Luis Aduriz",
+          "answer": "España"
+        },
+        {
+          "text": "René Redzepi",
+          "answer": "Dinamarca"
+        },
+        {
+          "text": "Enrique Olvera",
+          "answer": "México"
+        }
+      ]
+    },
+    {
+      "id": "orig-064",
+      "type": "answer",
+      "category": "Deporte",
+      "question": "Número de...",
+      "options": [
+        {
+          "text": "Puntos para ganar un set en tenis de mesa",
+          "answer": "11"
+        },
+        {
+          "text": "Equipos en los cuartos de final de una copa",
+          "answer": "8"
+        },
+        {
+          "text": "Torneos de tenis en los Grand Slams",
+          "answer": "4"
+        },
+        {
+          "text": "Puntos en un set de bádminton",
+          "answer": "21"
+        },
+        {
+          "text": "Puntos máximos por un lanzamiento en baloncesto",
+          "answer": "3"
+        },
+        {
+          "text": "Vueltas en una carrera de 5000 metros",
+          "answer": "12,5"
+        },
+        {
+          "text": "Jugadores en un equipo de balonmano",
+          "answer": "7"
+        },
+        {
+          "text": "Tipos de armas en esgrima",
+          "answer": "3"
+        },
+        {
+          "text": "Kilómetros en una media maratón",
+          "answer": "21"
+        },
+        {
+          "text": "Minutos en una parte de un partido de fútbol",
+          "answer": "45"
+        }
+      ]
+    },
+    {
+      "id": "orig-065",
+      "type": "choice",
+      "category": "Comida y bebida",
+      "question": "¿Es un alimento, un lugar o ambas cosas?",
+      "labels": [
+        "Alimento",
+        "Lugar",
+        "Ambas"
+      ],
+      "options": [
+        {
+          "text": "Tabasco",
+          "label": "Ambas"
+        },
+        {
+          "text": "Parma",
+          "label": "Ambas"
+        },
+        {
+          "text": "Ossobuco",
+          "label": "Alimento"
+        },
+        {
+          "text": "Vindaloo",
+          "label": "Alimento"
+        },
+        {
+          "text": "Chad",
+          "label": "Lugar"
+        },
+        {
+          "text": "Guyana",
+          "label": "Lugar"
+        },
+        {
+          "text": "Pepino",
+          "label": "Ambas"
+        },
+        {
+          "text": "Croissant",
+          "label": "Alimento"
+        },
+        {
+          "text": "Sándwich",
+          "label": "Ambas"
+        },
+        {
+          "text": "Rambután",
+          "label": "Alimento"
+        }
+      ]
+    },
+    {
+      "id": "orig-066",
+      "type": "choice",
+      "category": "Geografía",
+      "question": "¿En qué continente se encuentra, geográficamente: África, Asia, Oceanía o América del Norte?",
+      "labels": [
+        "África",
+        "Asia",
+        "Oceanía",
+        "América del Norte"
+      ],
+      "options": [
+        {
+          "text": "Las Seychelles",
+          "label": "África"
+        },
+        {
+          "text": "Samoa",
+          "label": "Oceanía"
+        },
+        {
+          "text": "Mauricio",
+          "label": "África"
+        },
+        {
+          "text": "Las Bahamas",
+          "label": "América del Norte"
+        },
+        {
+          "text": "Filipinas",
+          "label": "Asia"
+        },
+        {
+          "text": "Groenlandia",
+          "label": "América del Norte"
+        },
+        {
+          "text": "Papúa Nueva Guinea",
+          "label": "Oceanía"
+        },
+        {
+          "text": "Comoras",
+          "label": "África"
+        },
+        {
+          "text": "Indonesia",
+          "label": "Asia"
+        },
+        {
+          "text": "Jamaica",
+          "label": "América del Norte"
+        }
+      ]
+    },
+    {
+      "id": "orig-067",
+      "type": "answer",
+      "category": "Sociedad",
+      "question": "¿Quién es la pareja de la realeza de...?",
+      "options": [
+        {
+          "text": "Meghan Markle",
+          "answer": "Príncipe Harry"
+        },
+        {
+          "text": "Michiko Shōda",
+          "answer": "Emperador Akihito"
+        },
+        {
+          "text": "Christopher O'Neill",
+          "answer": "Princesa Magdalena de Suecia"
+        },
+        {
+          "text": "Letizia Ortiz Rocasolano",
+          "answer": "Rey Felipe VI"
+        },
+        {
+          "text": "Máxima de los Países Bajos",
+          "answer": "Rey Guillermo Alejandro"
+        },
+        {
+          "text": "Charlene de Mónaco",
+          "answer": "Príncipe Alberto II"
+        },
+        {
+          "text": "Mette-Marit de Noruega",
+          "answer": "Príncipe Haakon Magnus"
+        },
+        {
+          "text": "Sofía de Wessex",
+          "answer": "Príncipe Eduardo"
+        },
+        {
+          "text": "Mary de Dinamarca",
+          "answer": "Príncipe Federico"
+        },
+        {
+          "text": "Sofia Hellqvist",
+          "answer": "Príncipe Carlos Felipe"
+        }
+      ]
+    },
+    {
+      "id": "orig-068",
+      "type": "answer",
+      "category": "Juegos",
+      "question": "Ordena estos juegos por su antigüedad (1º el más antiguo)",
+      "options": [
+        {
+          "text": "Mancala",
+          "answer": "1"
+        },
+        {
+          "text": "El Juego Real de Ur",
+          "answer": "2"
+        },
+        {
+          "text": "Go",
+          "answer": "3"
+        },
+        {
+          "text": "Ajedrez",
+          "answer": "4"
+        },
+        {
+          "text": "Damas",
+          "answer": "5"
+        },
+        {
+          "text": "El juego de la Oca",
+          "answer": "6"
+        },
+        {
+          "text": "Monopoly",
+          "answer": "7"
+        },
+        {
+          "text": "Cluedo",
+          "answer": "8"
+        },
+        {
+          "text": "Catán",
+          "answer": "9"
+        },
+        {
+          "text": "Smart10",
+          "answer": "10"
+        }
+      ]
+    },
+    {
+      "id": "orig-069",
+      "type": "choice",
+      "category": "Televisión",
+      "question": "¿Es un luchador de wrestling o un superhéroe?",
+      "labels": [
+        "Luchador",
+        "Superhéroe"
+      ],
+      "options": [
+        {
+          "text": "Condorman",
+          "label": "Superhéroe"
+        },
+        {
+          "text": "Hulk Hogan",
+          "label": "Luchador"
+        },
+        {
+          "text": "El Todopoderoso",
+          "label": "Superhéroe"
+        },
+        {
+          "text": "El Último Guerrero",
+          "label": "Luchador"
+        },
+        {
+          "text": "Dan Defensor",
+          "label": "Superhéroe"
+        },
+        {
+          "text": "Estela Plateada",
+          "label": "Superhéroe"
+        },
+        {
+          "text": "Macho Man",
+          "label": "Luchador"
+        },
+        {
+          "text": "Rey Misterio",
+          "label": "Luchador"
+        },
+        {
+          "text": "The Rock",
+          "label": "Luchador"
+        },
+        {
+          "text": "El Enterrador",
+          "label": "Luchador"
+        }
+      ]
+    }
+  ]
+}

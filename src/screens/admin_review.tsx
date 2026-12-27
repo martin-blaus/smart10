@@ -10,6 +10,7 @@ interface AdminOption {
   text: string;
   correct?: boolean;
   answer?: string;
+  label?: string;
   info?: string;
 }
 
@@ -18,6 +19,7 @@ interface AdminCard {
   category?: string;
   question: string;
   type?: string;
+  labels?: string[];
   options: AdminOption[];
   likesCount?: number;
   dislikesCount?: number;
@@ -142,6 +144,18 @@ export function AdminReviewScreen() {
                           value={o.answer ?? ""}
                           onChange={(e) => setOpt(i, "answer", e.target.value)}
                           placeholder="Respuesta"
+                          className="field w-full text-xs"
+                        />
+                      )}
+                      {"label" in o && (
+                        <input
+                          value={o.label ?? ""}
+                          onChange={(e) => setOpt(i, "label", e.target.value)}
+                          placeholder={
+                            draft.labels?.length
+                              ? `Etiqueta (${draft.labels.join(" / ")})`
+                              : "Etiqueta"
+                          }
                           className="field w-full text-xs"
                         />
                       )}

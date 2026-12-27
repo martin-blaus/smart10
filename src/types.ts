@@ -37,11 +37,12 @@ export interface GameState {
   usedCardIds: string[]; // cards already played this game
   currentCardId: string | null;
   revealedOptions: number[]; // option indexes revealed on the current card
-  // Answer-card option that is revealed and awaiting the group's verdict, or
-  // null when no judgment is pending.
-  judgingOptionIndex: number | null;
-  // Verdicts delivered on answer-card options this card (index → judged
-  // correct). Used for rendering the peg green/red; cleared each new card.
+  // Option that is revealed but not yet settled — waiting on the table's
+  // verdict (answer cards) or the player's label pick (choice cards). Null when
+  // nothing is pending. Which action resolves it follows from the card's type.
+  pendingOptionIndex: number | null;
+  // Verdicts delivered on answer- and choice-card options this card (index →
+  // judged correct). Used for rendering the peg green/red; cleared each card.
   optionVerdicts: Record<number, boolean>;
   targetScore: number;
   winnerIndexes: number[]; // filled when phase === "gameOver"
@@ -58,6 +59,7 @@ export type Action =
     }
   | { type: "TAP_OPTION"; optionIndex: number }
   | { type: "JUDGE_ANSWER"; correct: boolean }
+  | { type: "CHOOSE_LABEL"; label: string }
   | { type: "PASS" }
   | { type: "NEXT_ROUND" }
   | { type: "RESTART" }

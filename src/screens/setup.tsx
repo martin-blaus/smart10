@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { strings } from "../i18n/strings";
-import { DATASETS } from "../../data";
+import { strings, DECK_LABELS, DECK_CHOICES } from "../i18n/strings";
 import type { DeckChoice } from "../game/deck";
 import { MuteButton } from "../components/mute_button";
 
@@ -22,13 +21,6 @@ const EMOJI_POOL = [
   "🦩",
   "🐳",
 ];
-
-const DATASET_LABELS: Record<DeckChoice, string> = {
-  argentina: strings.datasetArgentina,
-  general: strings.datasetGeneral,
-  decadas: strings.datasetDecadas,
-  all: strings.datasetAll,
-};
 
 // Shared styling for the segmented option toggles (target score, dataset).
 const segClass = (selected: boolean, size: string) =>
@@ -61,7 +53,7 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
   const [names, setNames] = useState<string[]>(["", ""]);
   const [tokens, setTokens] = useState<string[]>(["🦊", "🦉"]);
   const [targetScore, setTargetScore] = useState(15);
-  const [datasetKey, setDatasetKey] = useState<DeckChoice>("argentina");
+  const [datasetKey, setDatasetKey] = useState<DeckChoice>("original");
   const [blitz, setBlitz] = useState(false);
   const [onlineAction, setOnlineAction] = useState<"create" | "join">("create");
   const [roomCodeInput, setRoomCodeInput] = useState("");
@@ -332,14 +324,14 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
               {strings.setupDataset}
             </h2>
             <div className="flex flex-wrap sm:flex-nowrap gap-2.5">
-              {([...Object.keys(DATASETS), "all"] as DeckChoice[]).map((key) => (
+              {DECK_CHOICES.map((key) => (
                 <button
                   key={key}
                   onClick={() => setDatasetKey(key)}
                   aria-pressed={datasetKey === key}
                   className={segClass(datasetKey === key, "text-sm sm:text-base")}
                 >
-                  {DATASET_LABELS[key]}
+                  {DECK_LABELS[key]}
                 </button>
               ))}
             </div>
