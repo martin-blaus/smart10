@@ -90,18 +90,18 @@ export function JudgePanel({ option, onVerdict }: Props) {
         : "border-[color:var(--color-brass-deep)]/40";
 
   return (
-    <RevealSheet>
+    <RevealSheet label={strings.judgePrompt}>
       {/* Directional hints, brighter as the card is dragged toward each side. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 z-10 eyebrow text-wrong text-lg transition-opacity"
+        className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 z-10 eyebrow text-wrong-hi text-lg transition-opacity"
         style={{ opacity: dir === -1 ? 1 : 0.25 }}
       >
         ← {strings.judgeSwipeLeft}
       </span>
       <span
         aria-hidden
-        className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 z-10 eyebrow text-correct text-lg transition-opacity"
+        className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 z-10 eyebrow text-correct-hi text-lg transition-opacity"
         style={{ opacity: dir === 1 ? 1 : 0.25 }}
       >
         {strings.judgeSwipeRight} →
@@ -119,12 +119,12 @@ export function JudgePanel({ option, onVerdict }: Props) {
         <span className="eyebrow text-parchment-dim block mb-1">
           {strings.judgeAnswerWas}
         </span>
-        <p className="text-parchment-dim text-sm line-clamp-2">{option.text}</p>
-        <p className="font-display text-xl sm:text-2xl font-bold text-brass text-balance line-clamp-2">
+        <p className="text-parchment-dim text-sm">{option.text}</p>
+        <p className="font-display text-xl sm:text-2xl font-bold text-brass text-balance">
           {option.answer}
         </p>
         {option.info && (
-          <p className="text-xs text-parchment-dim mt-0.5 line-clamp-1">{option.info}</p>
+          <p className="text-xs text-parchment-dim mt-0.5">{option.info}</p>
         )}
         <p className="text-parchment-dim text-sm mt-2">{strings.judgePrompt}</p>
       </div>

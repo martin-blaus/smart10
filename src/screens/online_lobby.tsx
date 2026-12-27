@@ -115,7 +115,7 @@ export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave
                   {/* Presence indicator */}
                   <span
                     className={`w-2.5 h-2.5 rounded-full block shrink-0 ${
-                      player.connected ? "bg-correct shadow-[0_0_8px_rgba(46,189,89,0.7)]" : "bg-wrong-dim"
+                      player.connected ? "bg-correct shadow-[0_0_8px_rgba(46,189,89,0.7)]" : "bg-wrong"
                     }`}
                     title={player.connected ? "Conectado" : strings.onlinePlayerDisconnected}
                   />

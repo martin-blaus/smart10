@@ -16,12 +16,12 @@ interface Props {
 // is no swipe — just one button per label.
 export function ChoicePanel({ option, labels, onChoose }: Props) {
   return (
-    <RevealSheet>
+    <RevealSheet label={strings.choicePrompt}>
       <div className="panel p-4 text-center border border-[color:var(--color-brass-deep)]/40">
         <span className="eyebrow text-parchment-dim block mb-1">
           {strings.choiceSubjectWas}
         </span>
-        <p className="font-display text-xl sm:text-2xl font-bold text-brass text-balance line-clamp-2">
+        <p className="font-display text-xl sm:text-2xl font-bold text-brass text-balance">
           {option.text}
         </p>
         <p className="text-parchment-dim text-sm mt-2">{strings.choicePrompt}</p>

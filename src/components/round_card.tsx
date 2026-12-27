@@ -1,10 +1,12 @@
 import type { Card } from "../../data";
+import { strings } from "../i18n/strings";
 import { OptionPeg } from "./option_peg";
 
 interface Props {
   card: Card;
   revealed: number[];
   revealAll?: boolean;
+  cardNumber?: number; // nth card of the game, shown beside the category
   disabled?: boolean;
   // Heading level for the question. The screen's main heading is elsewhere at
   // round end, so the dial renders the question as plain text there.
@@ -30,12 +32,17 @@ function arcOffset(row: number, side: "left" | "right"): number {
   return side === "left" ? -ARC_MAGNITUDE[row] : ARC_MAGNITUDE[row];
 }
 
+// On phones, a card with any option longer than this uses one full-width column
+// instead of two narrow ones.
+const WORDY_OPTION = 34;
+
 // The signature "dial": a cream, brass-rimmed card with the question in the
 // center and the 10 numbered answer pegs arranged in an oval around it.
 export function RoundCard({
   card,
   revealed,
   revealAll,
+  cardNumber,
   disabled,
   questionAs = "h1",
   onTap,
@@ -46,6 +53,7 @@ export function RoundCard({
   const left = card.options.slice(0, 5);
   const right = card.options.slice(5, 10);
   const Question = questionAs;
+  const wordy = card.options.some((o) => o.text.length > WORDY_OPTION);
 
   const renderPeg = (option: Card["options"][number], index: number) => {
     const row = index % 5;
@@ -67,18 +75,26 @@ export function RoundCard({
   };
 
   return (
-    <div className="dial px-6 py-8 sm:px-10">
-      <div className="text-center mb-7">
-        <span className="eyebrow text-brass-deep">{card.category}</span>
-        <Question className="font-display text-xl sm:text-2xl font-semibold text-ink mt-1 leading-snug text-balance line-clamp-3">
+    <div className="dial px-3 py-6 sm:px-10 sm:py-8">
+      <div className="text-center mb-5 sm:mb-7 px-2">
+        <span className="eyebrow text-brass-text">
+          {card.category}
+          {cardNumber !== undefined && ` · ${strings.cardNumber(cardNumber)}`}
+        </span>
+        <Question className="font-display text-xl sm:text-2xl font-semibold text-ink mt-1 leading-snug text-balance">
           {card.question}
         </Question>
       </div>
-      <div className="grid grid-cols-2 gap-x-1 gap-y-4 sm:gap-x-4">
-        <div className="flex flex-col gap-4">
+      <div
+        className={
+          "grid gap-x-1.5 gap-y-2 sm:grid-cols-2 sm:gap-x-4 " +
+          (wordy ? "grid-cols-1" : "grid-cols-2")
+        }
+      >
+        <div className="flex flex-col gap-2 sm:gap-4">
           {left.map((o, i) => renderPeg(o, i))}
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2 sm:gap-4">
           {right.map((o, i) => renderPeg(o, i + 5))}
         </div>
       </div>

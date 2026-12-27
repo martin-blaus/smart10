@@ -360,7 +360,7 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
               {strings.setupStart}
             </button>
             {!canStart && (
-              <p className="text-wrong text-xs text-center mt-2.5">
+              <p className="text-wrong-hi text-xs text-center mt-2.5">
                 {strings.setupMinPlayers}
               </p>
             )}

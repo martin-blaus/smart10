@@ -33,6 +33,7 @@ carta de desempate.
 npm install
 npm run dev      # servidor de desarrollo
 npm test         # pruebas (lógica de juego + integridad del dataset)
+npm run test:layout # ninguna respuesta cortada en pantallas de celular (usa Chrome)
 npm run lint     # ESLint
 npm run build    # type-check + build de producción a dist/
 ```

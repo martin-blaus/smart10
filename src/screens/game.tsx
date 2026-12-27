@@ -211,48 +211,31 @@ export function GameScreen({
     // A passed/banked player keeps their round total in pendingPoints; a failed
     // player has it zeroed. Use it to show what happened this round.
     return (
-      <div className="min-h-screen flex flex-col items-center px-4 py-8 gap-6 fade-in max-w-md mx-auto relative">
+      <div className="min-h-screen flex flex-col items-center px-3 sm:px-4 pt-6 gap-5 fade-in max-w-md mx-auto relative">
         <div className="absolute top-4 right-4 z-10">
           <MuteButton />
         </div>
-        <h1 className="font-display text-3xl font-bold text-parchment mt-2">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-parchment mt-1.5">
           {strings.roundEndTitle}
         </h1>
-        <div className="w-full">
-          <span className="eyebrow text-parchment-dim block mb-2 text-center">
-            {strings.roundEndAnswers}
-          </span>
-          <RoundCard
-            card={card}
-            revealed={state.revealedOptions}
-            revealAll
-            questionAs="p"
-            verdicts={state.optionVerdicts}
-          />
-        </div>
-
-        {userId && state.currentCardId && (
-          <CardVoting cardId={state.currentCardId} userId={userId} />
-        )}
-
         <ul className="w-full flex flex-col gap-2">
           {state.players.map((p, i) => {
             const failed = p.roundStatus === "failed";
             return (
               <li
                 key={i}
-                className="flex items-center justify-between panel px-4 py-3"
+                className="flex items-center justify-between gap-3 panel px-4 py-2.5"
               >
-                <span className="text-parchment truncate flex items-center gap-2">
+                <span className="text-parchment min-w-0 flex items-center gap-2">
                   <span aria-hidden="true" className="select-none">{p.token}</span>
-                  <span>{p.name}</span>
+                  <span className="min-w-0 wrap-anywhere">{p.name}</span>
                 </span>
                 <span className="flex items-center gap-3 shrink-0">
                   <span
                     id={`player-pending-${i}`}
                     className={
                       "text-sm font-semibold " +
-                      (failed ? "text-wrong" : "text-correct")
+                      (failed ? "text-wrong-hi" : "text-correct-hi")
                     }
                   >
                     {failed
@@ -270,20 +253,42 @@ export function GameScreen({
             );
           })}
         </ul>
-        {online && !isHost ? (
-          <p className="text-sm text-parchment-dim text-center italic animate-pulse py-2">
-            {strings.onlineWaitingHostNext}
-          </p>
-        ) : (
-          <button
-            id="next-round-btn"
-            onClick={handleNextCard}
-            disabled={animatingBanking}
-            className="btn-brass text-lg px-10"
-          >
-            {strings.nextCard}
-          </button>
+
+        <div className="w-full">
+          <span className="eyebrow text-parchment-dim block mb-2 text-center">
+            {strings.roundEndAnswers}
+          </span>
+          <RoundCard
+            card={card}
+            revealed={state.revealedOptions}
+            revealAll
+            cardNumber={state.usedCardIds.length}
+            questionAs="p"
+            verdicts={state.optionVerdicts}
+          />
+        </div>
+
+        {userId && state.currentCardId && (
+          <CardVoting cardId={state.currentCardId} userId={userId} />
         )}
+
+        {/* Always in reach: the answers run longer than a phone screen. */}
+        <div className="sticky bottom-0 z-20 self-stretch -mx-3 sm:-mx-4 mt-auto pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex justify-center bg-gradient-to-t from-[#122318] via-[#122318]/90 to-transparent">
+          {online && !isHost ? (
+            <p className="text-sm text-parchment-dim text-center italic animate-pulse py-2">
+              {strings.onlineWaitingHostNext}
+            </p>
+          ) : (
+            <button
+              id="next-round-btn"
+              onClick={handleNextCard}
+              disabled={animatingBanking}
+              className="btn-brass text-lg px-10"
+            >
+              {strings.nextCard}
+            </button>
+          )}
+        </div>
 
         {flyingDots.map((dot) => (
           <span
@@ -303,7 +308,7 @@ export function GameScreen({
   }
 
   return (
-    <div className="min-h-screen px-4 py-4 max-w-2xl mx-auto flex flex-col gap-3">
+    <div className="min-h-screen px-3 sm:px-4 py-3 sm:py-4 max-w-2xl mx-auto flex flex-col gap-3">
       {state.blitz && (
         <div className="w-full flex flex-col gap-1.5 px-1 mb-1">
           <div className="flex justify-between items-center text-xs eyebrow text-parchment-dim">
@@ -311,7 +316,7 @@ export function GameScreen({
             <span
               className={
                 "font-mono font-bold transition-colors " +
-                (timeLeft <= 5 ? "text-wrong animate-pulse text-sm" : "text-brass")
+                (timeLeft <= 5 ? "text-wrong-hi animate-pulse text-sm" : "text-brass")
               }
             >
               {timeLeft}s
@@ -333,11 +338,6 @@ export function GameScreen({
       )}
 
       <div className="flex gap-2 items-center w-full">
-        <div className="panel px-3 py-1 flex items-center justify-center shrink-0 min-h-12">
-          <span className="eyebrow text-brass text-sm tracking-wider font-semibold uppercase">
-            Carta {state.usedCardIds.length}
-          </span>
-        </div>
         <div className="flex-grow min-w-0">
           <TurnBanner player={current} />
         </div>
@@ -347,6 +347,7 @@ export function GameScreen({
       <RoundCard
         card={card}
         revealed={state.revealedOptions}
+        cardNumber={state.usedCardIds.length}
         disabled={locked}
         onTap={handleTap}
         justRevealedIndex={
@@ -367,7 +368,8 @@ export function GameScreen({
           id="pass-btn"
           onClick={handlePass}
           disabled={locked}
-          className="btn-token text-lg mt-1"
+          // Pinned while a long card scrolls: planting is always an option.
+          className="btn-token text-lg mt-1 sticky z-20 bottom-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
           {strings.pass}
         </button>

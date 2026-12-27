@@ -49,6 +49,13 @@ const clock = () => screen.getByText(/^\d+s$/).textContent;
 
 beforeEach(() => {
   vi.useFakeTimers();
+  // jsdom has no modal dialogs.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
   window.matchMedia = vi.fn().mockReturnValue({ matches: false });
 });
 afterEach(() => {

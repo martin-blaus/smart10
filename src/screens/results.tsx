@@ -148,7 +148,7 @@ export function ResultsScreen({
                 <span
                   className={
                     "font-display font-bold tabular-nums text-lg " +
-                    (pos === 0 ? "text-brass-deep" : "text-parchment")
+                    (pos === 0 ? "text-brass-text" : "text-parchment")
                   }
                 >
                   {p.score} {strings.points}

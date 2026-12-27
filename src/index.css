@@ -20,13 +20,16 @@
   --color-brass: #e0af52;
   --color-brass-deep: #c68f30;
   --color-brass-ink: #3a2c0e;
+  --color-brass-text: #7d5410; /* brass-toned text on cream (brass-deep is too pale to read) */
 
   --color-cream-hi: #fbf6ea; /* brightest cream face (inputs, unrevealed pegs) */
 
   /* Pegs */
-  --color-correct: #3f8a5b;
+  --color-correct: #367a4f;
+  --color-correct-hi: #8fdcae; /* result text on felt */
   --color-correct-soft: #dcecdf;
   --color-wrong: #b1503c;
+  --color-wrong-hi: #f5ab98; /* result text on felt */
   --color-wrong-soft: #f0dcd6;
 
   /* Text on felt */
@@ -196,6 +199,15 @@ a,
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.06),
       0 4px 14px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Option text always shows in full: it wraps, and a word too long for its
+     column hyphenates. Never clamp it — players can't answer what they can't
+     read (npm run test:layout guards this). */
+  .peg-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   /* Small uppercase label used for categories and section headers. */

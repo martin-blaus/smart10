@@ -64,7 +64,7 @@ After a tap the reducer moves to the next player at once, while the screen spend
 
 **Done when:** each row has a regression test, and a component test proves a double tap plays only once.
 
-## Phase 2: Readable on a phone (M)
+## Phase 2: Readable on a phone (M) — done
 
 | Problem | Check | Fix |
 | --- | --- | --- |

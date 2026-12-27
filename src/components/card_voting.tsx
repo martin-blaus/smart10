@@ -61,45 +61,32 @@ export function CardVoting({ cardId, userId }: Props) {
 
   if (!userId) return null;
 
-  return (
-    <div className="panel px-4 py-3.5 w-full flex flex-col gap-2.5 items-center bg-[#1d2d23]/80 backdrop-blur-md border border-brass/10 rounded-2xl">
-      <span className="eyebrow text-parchment-dim text-xs font-medium tracking-wide uppercase">
-        ¿Qué te pareció esta carta?
-      </span>
-      
-      <div className="flex gap-4 w-full justify-center">
-        {/* Like Button */}
-        <button
-          onClick={() => handleVote("like")}
-          disabled={voting}
-          aria-pressed={userVote === "like"}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer select-none active:scale-95 text-sm ${
-            userVote === "like"
-              ? "btn-brass text-parchment font-bold"
-              : "panel text-parchment-dim hover:text-parchment border border-brass/10"
-          }`}
-        >
-          <span className="text-base">👍</span>
-          <span className="font-display tabular-nums">{likes}</span>
-          <span className="sr-only">{strings.onlineLikes}</span>
-        </button>
+  const options = [
+    { type: "like" as const, icon: "👍", count: likes, label: strings.onlineLikes },
+    { type: "dislike" as const, icon: "👎", count: dislikes, label: strings.onlineDislikes },
+  ];
 
-        {/* Dislike Button */}
+  return (
+    <div className="w-full flex items-center justify-center gap-2">
+      <span className="text-parchment-dim text-sm mr-1">{strings.votePrompt}</span>
+      {options.map(({ type, icon, count, label }) => (
         <button
-          onClick={() => handleVote("dislike")}
+          key={type}
+          onClick={() => handleVote(type)}
           disabled={voting}
-          aria-pressed={userVote === "dislike"}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer select-none active:scale-95 text-sm ${
-            userVote === "dislike"
-              ? "bg-wrong border border-wrong/40 text-parchment font-bold"
-              : "panel text-parchment-dim hover:text-parchment border border-brass/10"
-          }`}
+          aria-pressed={userVote === type}
+          aria-label={`${label} (${count})`}
+          className={
+            "min-h-11 px-3.5 rounded-full border flex items-center gap-1.5 text-sm tabular-nums select-none cursor-pointer transition-colors " +
+            (userVote === type
+              ? "bg-brass/25 border-brass text-parchment font-bold"
+              : "border-parchment/20 text-parchment-dim hover:text-parchment")
+          }
         >
-          <span className="text-base">👎</span>
-          <span className="font-display tabular-nums">{dislikes}</span>
-          <span className="sr-only">{strings.onlineDislikes}</span>
+          <span aria-hidden="true">{icon}</span>
+          {count}
         </button>
-      </div>
+      ))}
     </div>
   );
 }

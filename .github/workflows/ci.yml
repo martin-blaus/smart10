@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [lint, test, build]
+        task: [lint, test, "test:layout", build]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

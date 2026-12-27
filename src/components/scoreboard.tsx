@@ -146,9 +146,9 @@ export function Scoreboard({ players, currentPlayerIndex, targetScore }: Props) 
                     : "text-parchment-dim")
                 }
               >
-                <span className="truncate flex items-center gap-1.5">
+                <span className="min-w-0 flex items-center gap-1.5">
                   <span aria-hidden className="select-none text-sm">{p.token}</span>
-                  <span>{p.name}</span>
+                  <span className="min-w-0 wrap-anywhere">{p.name}</span>
                   <span aria-hidden>{STATUS_ICON[p.roundStatus]}</span>
                 </span>
                 <span className="shrink-0 tabular-nums font-semibold flex items-center gap-1">

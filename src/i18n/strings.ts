@@ -32,7 +32,8 @@ export const strings = {
 
   // Game
   turnOf: (name: string) => `Turno de ${name}`,
-  pendingThisRound: (n: number) => `+${n} esta ronda`,
+  cardNumber: (n: number) => `Carta ${n}`,
+  thisRound: "esta ronda",
   pass: "¡Me planto!",
   passNoPointsConfirm: "¿Plantarte sin sumar puntos esta ronda?",
   passConfirmYes: "Sí, me planto",
@@ -110,6 +111,7 @@ export const strings = {
   onlineYourTurn: "¡Tu turno!",
   onlineWaitingTurnOf: (name: string) => `Esperando el turno de ${name}`,
   onlineWaitingHostNext: "Esperando que el anfitrión pase a la siguiente carta...",
+  votePrompt: "¿Qué tal la carta?",
   onlineLikes: "Me gusta",
   onlineDislikes: "No me gusta",
 };

@@ -36,7 +36,7 @@ export default function OnlineGameContainer({ roomCode, userId, onLeave }: Props
       <div className="min-h-screen flex flex-col items-center justify-center bg-background px-6 text-center max-w-sm mx-auto">
         <span className="text-4xl mb-4">⚠️</span>
         <h2 className="text-xl font-bold text-parchment mb-2">Error de conexión</h2>
-        <p className="text-wrong text-sm mb-6">{error || "La sala no se pudo encontrar."}</p>
+        <p className="text-wrong-hi text-sm mb-6">{error || "La sala no se pudo encontrar."}</p>
         <button onClick={onLeave} className="btn-brass px-8 py-2.5">
           Volver al inicio
         </button>

@@ -27,14 +27,14 @@ export function TurnTransition({ outcome, player, onSkip }: Props) {
       aria-live="assertive"
       className={
         "fixed inset-0 z-50 backdrop-blur-sm flex flex-col items-center justify-center px-6 text-center fade-in [overscroll-behavior:contain] " +
-        (good ? "bg-correct/25" : bad ? "bg-wrong/25" : "bg-[#122318]/95")
+        (good ? "bg-[#17402a]/95" : bad ? "bg-[#4a2018]/95" : "bg-[#122318]/95")
       }
     >
       {outcome && (
         <span
           className={
             "eyebrow text-2xl mb-6 " +
-            (good ? "text-correct" : bad ? "text-wrong" : "text-parchment-dim")
+            (good ? "text-correct-hi" : bad ? "text-wrong-hi" : "text-parchment-dim")
           }
         >
           {OUTCOME_LABEL[outcome]}
