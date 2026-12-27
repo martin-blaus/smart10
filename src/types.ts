@@ -77,6 +77,8 @@ export type Action =
   | { type: "CHOOSE_LABEL"; turn: number; label: string }
   | { type: "PASS"; turn: number }
   | { type: "TIME_OUT"; turn: number }
+  | { type: "FORFEIT"; turn: number } // the player left with an option pending
   | { type: "CONTINUE"; turn: number }
   | { type: "NEXT_ROUND" }
+  | { type: "RESUME"; state: GameState } // pick up a saved local game
   | { type: "RESTART" };

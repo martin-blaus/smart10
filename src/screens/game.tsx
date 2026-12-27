@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Action, GameState } from "../types";
 import { getCard } from "../game/deck";
+import { targetReachedBy } from "../game/logic";
 import {
   isAnswerCardOption,
   isChoiceCard,
@@ -16,7 +17,7 @@ import { JudgePanel } from "../components/judge_panel";
 import { ChoicePanel } from "../components/choice_panel";
 import { ConfirmDialog } from "../components/confirm_dialog";
 import { sounds } from "../sounds";
-import { MuteButton } from "../components/mute_button";
+import { GameMenu } from "../components/game_menu";
 import { useWakeLock } from "../hooks/useWakeLock";
 import { useTurnFlow } from "../hooks/useTurnFlow";
 import { BLITZ_SECONDS, useBlitzClock } from "../hooks/useBlitzClock";
@@ -32,6 +33,8 @@ interface Props {
   online?: boolean;
   isMyTurn?: boolean;
   isHost?: boolean;
+  onRestart?: () => void; // deal again with the same table; local games only
+  onQuit: () => void;
 }
 
 export function GameScreen({
@@ -41,6 +44,8 @@ export function GameScreen({
   online = false,
   isMyTurn = true,
   isHost = true,
+  onRestart,
+  onQuit,
 }: Props) {
   // In pass-and-play everyone shares the device, so anyone can act. Online,
   // input is restricted to the client whose turn it is.
@@ -48,6 +53,7 @@ export function GameScreen({
   useWakeLock(state.phase !== "gameOver");
   const card = getCard(state.currentCardId);
   const [confirmingPass, setConfirmingPass] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const bankTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const judged = card !== null && isAnswerCard(card);
   const { overlay, skip } = useTurnFlow(state, dispatch, {
@@ -118,6 +124,8 @@ export function GameScreen({
       canInteract &&
       overlay === null &&
       !confirmingPass &&
+      // Online the others are waiting, so the menu is no way to buy time.
+      !(menuOpen && !online) &&
       !animatingBanking &&
       !(judged && state.pendingOptionIndex !== null),
     () => dispatch({ type: "TIME_OUT", turn: state.turn }),
@@ -207,17 +215,36 @@ export function GameScreen({
     }, maxCount * 120 + 500);
   };
 
+  const menu = (
+    <GameMenu
+      open={menuOpen}
+      onOpenChange={setMenuOpen}
+      onRestart={onRestart}
+      onQuit={onQuit}
+      quitWarning={online ? strings.onlineQuitWarning : undefined}
+    />
+  );
+
   if (state.phase === "roundEnd") {
+    const finishers = targetReachedBy(state);
+    const tied = finishers.length > 1;
     // A passed/banked player keeps their round total in pendingPoints; a failed
     // player has it zeroed. Use it to show what happened this round.
     return (
       <div className="min-h-screen flex flex-col items-center px-3 sm:px-4 pt-6 gap-5 fade-in max-w-md mx-auto relative">
         <div className="absolute top-4 right-4 z-10">
-          <MuteButton />
+          {menu}
         </div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-parchment mt-1.5">
           {strings.roundEndTitle}
         </h1>
+        {tied && (
+          <p role="status" className="text-center text-brass-hi font-semibold text-balance">
+            {strings.tiebreakNotice(
+              new Intl.ListFormat("es").format(finishers.map((i) => state.players[i].name)),
+            )}
+          </p>
+        )}
         <ul className="w-full flex flex-col gap-2">
           {state.players.map((p, i) => {
             const failed = p.roundStatus === "failed";
@@ -285,7 +312,13 @@ export function GameScreen({
               disabled={animatingBanking}
               className="btn-brass text-lg px-10"
             >
-              {strings.nextCard}
+              {tied
+                ? strings.tiebreak
+                : finishers.length === 0
+                  ? strings.nextCard
+                  : state.players.length === 1
+                    ? strings.seeResult
+                    : strings.seeWinner}
             </button>
           )}
         </div>
@@ -341,7 +374,7 @@ export function GameScreen({
         <div className="flex-grow min-w-0">
           <TurnBanner player={current} />
         </div>
-        <MuteButton />
+        {menu}
       </div>
 
       <RoundCard

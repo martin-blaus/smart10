@@ -65,8 +65,8 @@ export function useOnlineGame(roomCode: string, userId: string) {
         const currentPlayerIndex = gameState.currentPlayerIndex;
         const currentPlayerUid = roomState.order[currentPlayerIndex];
 
-        // Exception: PASS or TIME_OUT could be dispatched by the host if a player disconnected >15s (skip turn)
-        if (action.type === "PASS" || action.type === "TIME_OUT") {
+        // Exception: the host may give up the turn of a player who is gone.
+        if (action.type === "PASS" || action.type === "TIME_OUT" || action.type === "FORFEIT") {
           if (userId === currentPlayerUid) return true;
           // If player disconnected and I am host, we allow host to trigger pass
           if (isHost) {

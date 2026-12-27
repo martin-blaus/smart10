@@ -129,6 +129,14 @@ export function nextPlayerIndex(state: GameState): number | null {
   return next === -1 ? null : next;
 }
 
+// Who leads at or above the target. One player has won, several are tied (so
+// the next card is a tiebreaker), none means the game goes on.
+export function targetReachedBy(state: GameState): number[] {
+  const best = Math.max(...state.players.map((p) => p.score));
+  if (best < state.targetScore) return [];
+  return state.players.flatMap((p, i) => (p.score === best ? [i] : []));
+}
+
 function dealCard(state: GameState, startIndex: number): GameState {
   let deck = state.deck;
   let usedCardIds = state.usedCardIds;
@@ -316,6 +324,11 @@ export function reducer(state: GameState, action: Action): GameState {
       return settleReveal(state, pending, "timeout");
     }
 
+    case "FORFEIT": {
+      if (state.phase !== "playing" || state.pendingOptionIndex === null) return state;
+      return settleReveal(state, state.pendingOptionIndex, "wrong");
+    }
+
     case "CONTINUE": {
       if (state.phase !== "resolving") return state;
       const next = nextPlayerIndex(state);
@@ -330,21 +343,18 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case "NEXT_ROUND": {
       if (state.phase !== "roundEnd") return state;
-      const maxScore = Math.max(...state.players.map((p) => p.score));
-      if (maxScore >= state.targetScore) {
-        const leaders = state.players
-          .map((p, i) => ({ p, i }))
-          .filter(({ p }) => p.score === maxScore)
-          .map(({ i }) => i);
-        if (leaders.length === 1) {
-          return { ...state, phase: "gameOver", winnerIndexes: leaders };
-        }
-        // Tie at/above target — play a tiebreaker card.
+      const finishers = targetReachedBy(state);
+      if (finishers.length === 1) {
+        return { ...state, phase: "gameOver", winnerIndexes: finishers };
       }
+      // Nobody there yet, or a tie: play another card.
       const nextStart =
         (state.roundStartPlayerIndex + 1) % state.players.length;
       return dealCard(state, nextStart);
     }
+
+    case "RESUME":
+      return action.state;
 
     case "RESTART":
       return initialState;

@@ -1,8 +1,9 @@
+import { useEffect } from "react";
 import { useOnlineGame } from "./sync";
 import { OnlineLobbyScreen } from "../screens/online_lobby";
 import { GameScreen } from "../screens/game";
 import { ResultsScreen } from "../screens/results";
-import { leaveRoom, startOnlineGame } from "./room";
+import { leaveGame, leaveRoom, startOnlineGame } from "./room";
 
 interface Props {
   roomCode: string;
@@ -12,6 +13,24 @@ interface Props {
 
 export default function OnlineGameContainer({ roomCode, userId, onLeave }: Props) {
   const { roomState, gameState, loading, error, dispatch, isHost } = useOnlineGame(roomCode, userId);
+
+  // Someone who left can't take their turns: the host's device gives them up.
+  const turnUid = gameState ? roomState?.order[gameState.currentPlayerIndex] : undefined;
+  const turnAbandoned = turnUid !== undefined && roomState?.players[turnUid]?.left === true;
+  useEffect(() => {
+    if (!isHost || !turnAbandoned || gameState?.phase !== "playing") return;
+    const { turn, pendingOptionIndex } = gameState;
+    void dispatch({ type: pendingOptionIndex === null ? "PASS" : "FORFEIT", turn });
+  }, [isHost, turnAbandoned, gameState, dispatch]);
+
+  const handleQuitGame = async () => {
+    try {
+      if (roomState) await leaveGame(roomCode, userId, roomState);
+    } catch (err) {
+      console.error("Error leaving game:", err);
+    }
+    onLeave();
+  };
 
   const handleLeave = async () => {
     try {
@@ -83,6 +102,7 @@ export default function OnlineGameContainer({ roomCode, userId, onLeave }: Props
         online
         isMyTurn={isMyTurn}
         isHost={isHost}
+        onQuit={handleQuitGame}
       />
     );
   }

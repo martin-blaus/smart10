@@ -1,8 +1,14 @@
-import React, { useReducer, useRef, useState, useEffect, Suspense } from "react";
+import React, { useReducer, useState, useEffect, Suspense } from "react";
 import { reducer, initialState } from "./game/logic";
 import { buildDeck } from "./game/deck";
 import { fetchCardOverlay } from "./firebase/card_overlay";
-import type { DeckChoice } from "./game/deck";
+import {
+  clearSavedGame,
+  isUnderway,
+  loadSavedGame,
+  saveGame,
+  type GameSetup,
+} from "./game/saved_game";
 import { SetupScreen } from "./screens/setup";
 import { GameScreen } from "./screens/game";
 import { ResultsScreen } from "./screens/results";
@@ -37,27 +43,25 @@ function Game() {
   const [onlineError, setOnlineError] = useState<string | null>(null);
   const [joiningState, setJoiningState] = useState(false);
 
-  // Remember the last roster and settings so "Jugar de nuevo" can restart with same players.
-  const lastGame = useRef<{
-    players: { name: string; token: string }[];
-    target: number;
-    deckChoice: DeckChoice;
-    blitz: boolean;
-  } | null>(null);
+  // What the current local game was started with: saved alongside it, and used
+  // to deal again. Null while no local game has been started or resumed.
+  const [setup, setSetup] = useState<GameSetup | null>(null);
 
-  const start = (
-    players: { name: string; token: string }[],
-    target: number,
-    deckChoice: DeckChoice,
-    blitz: boolean,
-  ) => {
-    lastGame.current = { players, target, deckChoice, blitz };
+  // Save after every move, so closing or reloading the app never loses a game.
+  useEffect(() => {
+    if (!setup) return;
+    if (isUnderway(state)) saveGame({ state, setup });
+    else if (state.phase === "gameOver") clearSavedGame();
+  }, [state, setup]);
+
+  const start = (next: GameSetup) => {
+    setSetup(next);
     dispatch({
       type: "START_GAME",
-      players,
-      targetScore: target,
-      deck: buildDeck(deckChoice),
-      blitz,
+      players: next.players,
+      targetScore: next.target,
+      deck: buildDeck(next.deckChoice),
+      blitz: next.blitz,
     });
   };
 
@@ -132,6 +136,7 @@ function Game() {
   }
 
   if (state.phase === "setup") {
+    const saved = loadSavedGame();
     return (
       <div className="relative">
         {onlineError && (
@@ -140,7 +145,16 @@ function Game() {
             <button onClick={() => setOnlineError(null)} className="ml-3 text-lg font-bold select-none cursor-pointer">✕</button>
           </div>
         )}
-        <SetupScreen onStart={start} onStartOnline={startOnline} />
+        <SetupScreen
+          onStart={start}
+          onStartOnline={startOnline}
+          savedGame={saved?.state ?? null}
+          onResume={() => {
+            if (!saved) return;
+            setSetup(saved.setup);
+            dispatch({ type: "RESUME", state: saved.state });
+          }}
+        />
       </div>
     );
   }
@@ -149,15 +163,20 @@ function Game() {
     return (
       <ResultsScreen
         state={state}
-        onPlayAgainSame={() => {
-          const g = lastGame.current;
-          if (g) start(g.players, g.target, g.deckChoice, g.blitz);
-        }}
+        onPlayAgainSame={() => setup && start(setup)}
         onPlayAgainNew={() => dispatch({ type: "RESTART" })}
       />
     );
   }
 
-  return <GameScreen state={state} dispatch={dispatch} userId={uid} />;
+  return (
+    <GameScreen
+      state={state}
+      dispatch={dispatch}
+      userId={uid}
+      onRestart={() => setup && start(setup)}
+      onQuit={() => dispatch({ type: "RESTART" })}
+    />
+  );
 }
 

@@ -76,7 +76,7 @@ After a tap the reducer moves to the next player at once, while the screen spend
 
 **Done when:** an automated check renders every card at 360 px and finds no clipped option.
 
-## Phase 3: Never lose a game (M)
+## Phase 3: Never lose a game (M) — done
 
 - **Save and resume [R].** A reload currently loses everything. Save the state locally and offer "Continuar partida".
 - **In-game menu.** There is no way to quit, restart or read the rules during play. Add all three.

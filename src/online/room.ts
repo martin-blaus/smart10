@@ -11,6 +11,7 @@ export interface RoomPlayer {
   token: string;
   joinedAt: number;
   connected: boolean;
+  left?: boolean; // walked out mid-game; still in `order`, see leaveGame
 }
 
 export interface RoomSettings {
@@ -164,13 +165,35 @@ export async function leaveRoom(code: string, uid: string) {
 }
 
 /**
+ * Leave while a game is on. Turns are matched to `order` by position, so the
+ * player stays listed but marked as gone; the host's device plays past them.
+ */
+export async function leaveGame(code: string, uid: string, room: Room) {
+  const updates: Record<string, unknown> = {
+    [`players/${uid}/left`]: true,
+    [`players/${uid}/connected`]: false,
+  };
+  if (room.hostUid === uid) {
+    const others = room.order.filter((id) => id !== uid && !room.players[id]?.left);
+    const heir = others.find((id) => room.players[id]?.connected) ?? others[0];
+    if (!heir) {
+      await set(ref(rtdb, `rooms/${code}`), null);
+      return;
+    }
+    updates.hostUid = heir;
+  }
+  await update(ref(rtdb, `rooms/${code}`), updates);
+}
+
+/**
  * Deal a fresh game to everyone in the room. Host only; used by both the lobby
  * and "play again".
  */
 export async function startOnlineGame(code: string, room: Room) {
+  const order = room.order.filter((uid) => !room.players[uid].left);
   const state = reducer(initialState, {
     type: "START_GAME",
-    players: room.order.map((uid) => ({
+    players: order.map((uid) => ({
       name: room.players[uid].name,
       token: room.players[uid].token,
     })),
@@ -179,6 +202,7 @@ export async function startOnlineGame(code: string, room: Room) {
     blitz: false,
   });
   await update(ref(rtdb, `rooms/${code}`), {
+    order,
     game: { state, version: 1 },
     status: "playing",
   });

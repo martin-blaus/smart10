@@ -30,6 +30,50 @@ export const strings = {
   setupStart: "Empezar",
   setupMinPlayers: "Se necesitan al menos 2 jugadores.",
 
+  // Landing
+  resumeGame: "Continuar partida",
+  resumeSummary: (scores: string, card: number) => `${scores} · carta ${card}`,
+  replaceSavedConfirm: "Tenés una partida sin terminar. ¿Empezar otra y perderla?",
+  replaceSavedYes: "Empezar otra",
+  back: "Atrás",
+  cancel: "Cancelar",
+
+  // How to play
+  howToTitle: "Cómo se juega",
+  howToNext: "Siguiente",
+  howToDone: "¡A jugar!",
+  howToSkip: "Saltear",
+  howToSteps: [
+    {
+      icon: "👆",
+      title: "Elegí una respuesta",
+      body: "Cada carta tiene una pregunta y 10 respuestas. En tu turno, tocá una y mirá si acertaste.",
+    },
+    {
+      icon: "🖐️",
+      title: "Seguí o plantate",
+      body: "Cada acierto suma 1 punto, pero si fallás perdés todo lo de esa carta. Plantate a tiempo y te lo guardás.",
+    },
+    {
+      icon: "🏆",
+      title: "Llegá al puntaje",
+      body: "La carta termina cuando nadie sigue jugando o no quedan respuestas. Gana quien llega primero al puntaje; si hay empate, va otra carta.",
+    },
+  ],
+
+  // In-game menu
+  menu: "Menú",
+  menuResume: "Seguir jugando",
+  soundOn: "🔊 Sonido activado",
+  soundOff: "🔇 Sonido apagado",
+  restart: "Empezar de nuevo",
+  restartConfirm: "¿Empezar de nuevo? Se pierden los puntos de esta partida.",
+  restartYes: "Sí, de nuevo",
+  quit: "Salir",
+  quitSaved: "La partida queda guardada para seguir después.",
+  quitYes: "Sí, salir",
+  onlineQuitWarning: "Si salís, no vas a poder volver a esta partida. Los demás siguen sin vos.",
+
   // Game
   turnOf: (name: string) => `Turno de ${name}`,
   cardNumber: (n: number) => `Carta ${n}`,
@@ -68,6 +112,10 @@ export const strings = {
   roundEndTitle: "Fin de la ronda",
   roundEndAnswers: "Las respuestas",
   nextCard: "Siguiente carta",
+  seeWinner: "Ver ganador",
+  seeResult: "Ver resultado",
+  tiebreak: "¡Desempate!",
+  tiebreakNotice: (names: string) => `${names} empatan en la punta. ¡Va otra carta!`,
 
   // Results
   winnerTitle: (name: string) => `¡Ganó ${name}!`,

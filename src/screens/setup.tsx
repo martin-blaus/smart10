@@ -1,7 +1,13 @@
 import { useState } from "react";
+import type { GameState } from "../types";
+import type { GameSetup } from "../game/saved_game";
+import { readStored, writeStored } from "../storage";
 import { strings, DECK_LABELS, DECK_CHOICES } from "../i18n/strings";
 import type { DeckChoice } from "../game/deck";
 import { MuteButton } from "../components/mute_button";
+import { Modal } from "../components/modal";
+import { HowToPlay } from "../components/how_to_play";
+import { ConfirmDialog } from "../components/confirm_dialog";
 
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 8;
@@ -30,12 +36,9 @@ const segClass = (selected: boolean, size: string) =>
 import { seedDatabase } from "../firebase/seed";
 
 interface Props {
-  onStart: (
-    players: { name: string; token: string }[],
-    targetScore: number,
-    deckChoice: DeckChoice,
-    blitz: boolean,
-  ) => void;
+  onStart: (setup: GameSetup) => void;
+  savedGame: GameState | null; // an unfinished local game to offer
+  onResume: () => void;
   onStartOnline: (
     action: "create" | "join",
     playerName: string,
@@ -46,15 +49,57 @@ interface Props {
 
 type Mode = "solo" | "multi" | "online";
 
-export function SetupScreen({ onStart, onStartOnline }: Props) {
+const TABLE_KEY = "smart10:table";
+const HOW_TO_SEEN_KEY = "smart10:how-to-seen";
+
+// The roster and settings last played with.
+interface Table {
+  names: string[];
+  tokens: string[];
+  targetScore: number;
+  deckChoice: DeckChoice;
+  blitz: boolean;
+}
+
+const DEFAULT_TABLE: Table = {
+  names: ["", ""],
+  tokens: ["🦊", "🦉"],
+  targetScore: 15,
+  deckChoice: "original",
+  blitz: false,
+};
+
+const isRoster = (v: unknown): v is string[] =>
+  Array.isArray(v) &&
+  v.length >= MIN_PLAYERS &&
+  v.length <= MAX_PLAYERS &&
+  v.every((x) => typeof x === "string");
+
+// Checked field by field: an older version of the app may have written it.
+function loadTable(): Table {
+  const t = (readStored(TABLE_KEY) ?? {}) as Partial<Table>;
+  const rosterOk = isRoster(t.names) && isRoster(t.tokens) && t.names.length === t.tokens.length;
+  return {
+    names: rosterOk ? t.names! : DEFAULT_TABLE.names,
+    tokens: rosterOk ? t.tokens! : DEFAULT_TABLE.tokens,
+    targetScore: TARGET_OPTIONS.find((o) => o === t.targetScore) ?? DEFAULT_TABLE.targetScore,
+    deckChoice: DECK_CHOICES.find((o) => o === t.deckChoice) ?? DEFAULT_TABLE.deckChoice,
+    blitz: t.blitz === true,
+  };
+}
+
+export function SetupScreen({ onStart, onStartOnline, savedGame, onResume }: Props) {
+  const [table] = useState(loadTable);
+  const [howToOpen, setHowToOpen] = useState(() => readStored(HOW_TO_SEEN_KEY) !== true);
+  const [confirmingReplace, setConfirmingReplace] = useState(false);
   const [step, setStep] = useState<"landing" | "configure">("landing");
   const [mode, setMode] = useState<Mode>("multi");
   const [showDevPanel, setShowDevPanel] = useState(false);
-  const [names, setNames] = useState<string[]>(["", ""]);
-  const [tokens, setTokens] = useState<string[]>(["🦊", "🦉"]);
-  const [targetScore, setTargetScore] = useState(15);
-  const [datasetKey, setDatasetKey] = useState<DeckChoice>("original");
-  const [blitz, setBlitz] = useState(false);
+  const [names, setNames] = useState<string[]>(table.names);
+  const [tokens, setTokens] = useState<string[]>(table.tokens);
+  const [targetScore, setTargetScore] = useState(table.targetScore);
+  const [datasetKey, setDatasetKey] = useState<DeckChoice>(table.deckChoice);
+  const [blitz, setBlitz] = useState(table.blitz);
   const [onlineAction, setOnlineAction] = useState<"create" | "join">("create");
   const [roomCodeInput, setRoomCodeInput] = useState("");
   const [seedingState, setSeedingState] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -118,7 +163,13 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
     setStep("configure");
   };
 
+  const closeHowTo = () => {
+    writeStored(HOW_TO_SEEN_KEY, true);
+    setHowToOpen(false);
+  };
+
   const handleStart = () => {
+    writeStored(TABLE_KEY, { names, tokens, targetScore, deckChoice: datasetKey, blitz } satisfies Table);
     if (mode === "online") {
       const pName = names[0].trim() || strings.setupPlayerPlaceholder(1);
       const pToken = tokens[0] || "🦊";
@@ -138,7 +189,7 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
       name,
       token: tokens[i] || "🦊",
     }));
-    onStart(playersPayload, targetScore, datasetKey, blitz);
+    onStart({ players: playersPayload, target: targetScore, deckChoice: datasetKey, blitz });
   };
 
   return (
@@ -161,6 +212,23 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
       <div className="w-full max-w-sm">
         {step === "landing" ? (
           <div className="flex flex-col gap-3">
+            {savedGame && (
+              <button
+                id="resume-btn"
+                onClick={onResume}
+                className="panel !border-brass/60 w-full min-h-16 px-5 py-3 mb-3 text-center cursor-pointer active:scale-[0.97] transition-transform"
+              >
+                <span className="block font-display text-lg font-bold text-brass-hi">
+                  {strings.resumeGame}
+                </span>
+                <span className="block text-sm text-parchment-dim wrap-anywhere">
+                  {strings.resumeSummary(
+                    savedGame.players.map((p) => `${p.token} ${p.name} ${p.score}`).join(" · "),
+                    savedGame.usedCardIds.length,
+                  )}
+                </span>
+              </button>
+            )}
             {(["solo", "multi", "online"] as Mode[]).map((m) => (
               <button
                 key={m}
@@ -170,6 +238,9 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
                 {m === "solo" ? strings.modeSolo : m === "multi" ? strings.modeMulti : strings.modeOnline}
               </button>
             ))}
+            <button onClick={() => setHowToOpen(true)} className="btn-quiet w-full">
+              {strings.howToTitle}
+            </button>
           </div>
         ) : (
         <>
@@ -177,7 +248,7 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
           onClick={() => setStep("landing")}
           className="btn-quiet !min-h-9 !py-1.5 !px-3 text-xs mb-4 self-start"
         >
-          ← Atrás
+          ← {strings.back}
         </button>
 
         {mode === "online" ? (
@@ -353,7 +424,7 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
             </div>
 
             <button
-              onClick={handleStart}
+              onClick={savedGame ? () => setConfirmingReplace(true) : handleStart}
               disabled={!canStart}
               className="btn-brass w-full mt-8 text-lg"
             >
@@ -369,6 +440,21 @@ export function SetupScreen({ onStart, onStartOnline }: Props) {
         </>
         )}
       </div>
+
+      {howToOpen && (
+        <Modal label={strings.howToTitle} onClose={closeHowTo}>
+          <HowToPlay onDone={closeHowTo} />
+        </Modal>
+      )}
+      {confirmingReplace && (
+        <ConfirmDialog
+          message={strings.replaceSavedConfirm}
+          confirmLabel={strings.replaceSavedYes}
+          cancelLabel={strings.cancel}
+          onConfirm={handleStart}
+          onCancel={() => setConfirmingReplace(false)}
+        />
+      )}
 
       {window.location.hostname === "localhost" && (
         <div className="absolute bottom-3 left-3 z-10">

@@ -29,7 +29,7 @@ function play(card: Card, names: string[], blitz = false) {
       }),
     );
     state = s;
-    return <GameScreen state={s} dispatch={dispatch} />;
+    return <GameScreen state={s} dispatch={dispatch} onQuit={() => {}} />;
   }
   // StrictMode doubles effects and updaters, which once made one timeout
   // knock out two players.
@@ -115,4 +115,31 @@ it("one timeout knocks out one player", () => {
   wait(19);
   expect(state.players.map((p) => p.roundStatus)).toEqual(["failed", "active", "active"]);
   expect(state.currentPlayerIndex).toBe(1);
+});
+
+it("announces how the game goes on from the round end", () => {
+  const names = ["Ana", "Beto"];
+  const base = reducer(initialState, {
+    type: "START_GAME",
+    players: names.map((name) => ({ name, token: "🦊" })),
+    targetScore: 10,
+    deck: [boolCard.id],
+    blitz: false,
+  });
+  const atRoundEnd = (scores: number[]) => {
+    cleanup();
+    const s: GameState = {
+      ...base,
+      phase: "roundEnd",
+      players: base.players.map((p, i) => ({ ...p, score: scores[i], roundStatus: "passed" })),
+    };
+    render(<GameScreen state={s} dispatch={() => {}} onQuit={() => {}} />);
+  };
+  atRoundEnd([9, 4]);
+  expect(screen.getByText(strings.nextCard)).toBeTruthy();
+  atRoundEnd([11, 4]);
+  expect(screen.getByText(strings.seeWinner)).toBeTruthy();
+  atRoundEnd([11, 11]);
+  expect(screen.getByText(strings.tiebreak)).toBeTruthy();
+  expect(screen.getByText(strings.tiebreakNotice("Ana y Beto"))).toBeTruthy();
 });
