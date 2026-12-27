@@ -14,7 +14,12 @@ service cloud.firestore {
     // Cards Collection
     match /cards/{cardId} {
       allow read: if true; // Publicly readable
-      allow create: if signedIn() && request.resource.data.creatorId == request.auth.uid;
+      // Either an authored card (has creatorId), or a counter doc created on
+      // demand by the first vote (set+merge writes only counter fields).
+      allow create: if signedIn() && (
+                      request.resource.data.creatorId == request.auth.uid ||
+                      request.resource.data.keys().hasOnly(['likesCount', 'dislikesCount', 'updatedAt'])
+                    );
       // Allow updates to vote counters (player feedback) plus admin-review
       // fields (soft-disable + content edits). Not security-sensitive: this is
       // a fun game and the review screen is an unlinked route.
@@ -37,9 +42,12 @@ service cloud.firestore {
     // Decks Collection
     match /decks/{deckId} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.creatorId == request.auth.uid;
-      allow update: if signedIn() && 
-                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'dislikesCount']);
+      allow create: if signedIn() && (
+                      request.resource.data.creatorId == request.auth.uid ||
+                      request.resource.data.keys().hasOnly(['likesCount', 'dislikesCount', 'updatedAt'])
+                    );
+      allow update: if signedIn() &&
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'dislikesCount', 'updatedAt']);
     }
 
     // Deck Votes Collection

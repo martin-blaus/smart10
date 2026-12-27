@@ -21,35 +21,42 @@ export async function voteCard(userId: string, cardId: string, voteType: "like" 
   const voteSnap = await getDoc(voteRef);
   const batch = writeBatch(db);
 
+  const now = new Date().toISOString();
+
   if (!voteSnap.exists()) {
     // 1. First time voting
     batch.set(voteRef, {
       userId,
       cardId,
       vote: voteType,
-      timestamp: new Date().toISOString()
+      timestamp: now
     });
-    batch.update(cardRef, {
-      [voteType === "like" ? "likesCount" : "dislikesCount"]: increment(1)
-    });
+    // set+merge (not update) so the counter doc is created on demand — cards
+    // aren't guaranteed to be seeded, and update() throws on a missing doc.
+    batch.set(cardRef, {
+      [voteType === "like" ? "likesCount" : "dislikesCount"]: increment(1),
+      updatedAt: now
+    }, { merge: true });
   } else {
     const existingVote = voteSnap.data() as UserVote;
     if (existingVote.vote !== voteType) {
       // 2. Change vote type (e.g. from like to dislike)
       batch.update(voteRef, {
         vote: voteType,
-        timestamp: new Date().toISOString()
+        timestamp: now
       });
-      batch.update(cardRef, {
+      batch.set(cardRef, {
         [voteType === "like" ? "likesCount" : "dislikesCount"]: increment(1),
-        [existingVote.vote === "like" ? "likesCount" : "dislikesCount"]: increment(-1)
-      });
+        [existingVote.vote === "like" ? "likesCount" : "dislikesCount"]: increment(-1),
+        updatedAt: now
+      }, { merge: true });
     } else {
       // 3. Retract/delete vote (clicked same button again)
       batch.delete(voteRef);
-      batch.update(cardRef, {
-        [voteType === "like" ? "likesCount" : "dislikesCount"]: increment(-1)
-      });
+      batch.set(cardRef, {
+        [voteType === "like" ? "likesCount" : "dislikesCount"]: increment(-1),
+        updatedAt: now
+      }, { merge: true });
     }
   }
 
@@ -69,35 +76,41 @@ export async function voteDeck(userId: string, deckId: string, voteType: "like" 
   const voteSnap = await getDoc(voteRef);
   const batch = writeBatch(db);
 
+  const now = new Date().toISOString();
+
   if (!voteSnap.exists()) {
     // 1. First time voting
     batch.set(voteRef, {
       userId,
       deckId,
       vote: voteType,
-      timestamp: new Date().toISOString()
+      timestamp: now
     });
-    batch.update(deckRef, {
-      [voteType === "like" ? "likesCount" : "dislikesCount"]: increment(1)
-    });
+    // set+merge (not update) so the counter doc is created on demand.
+    batch.set(deckRef, {
+      [voteType === "like" ? "likesCount" : "dislikesCount"]: increment(1),
+      updatedAt: now
+    }, { merge: true });
   } else {
     const existingVote = voteSnap.data() as UserVote;
     if (existingVote.vote !== voteType) {
       // 2. Change vote type
       batch.update(voteRef, {
         vote: voteType,
-        timestamp: new Date().toISOString()
+        timestamp: now
       });
-      batch.update(deckRef, {
+      batch.set(deckRef, {
         [voteType === "like" ? "likesCount" : "dislikesCount"]: increment(1),
-        [existingVote.vote === "like" ? "likesCount" : "dislikesCount"]: increment(-1)
-      });
+        [existingVote.vote === "like" ? "likesCount" : "dislikesCount"]: increment(-1),
+        updatedAt: now
+      }, { merge: true });
     } else {
       // 3. Retract/delete vote
       batch.delete(voteRef);
-      batch.update(deckRef, {
-        [voteType === "like" ? "likesCount" : "dislikesCount"]: increment(-1)
-      });
+      batch.set(deckRef, {
+        [voteType === "like" ? "likesCount" : "dislikesCount"]: increment(-1),
+        updatedAt: now
+      }, { merge: true });
     }
   }
 
