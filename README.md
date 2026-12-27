@@ -37,6 +37,11 @@ npm run lint     # ESLint
 npm run build    # type-check + build de producción a dist/
 ```
 
+En desarrollo la app usa los **emuladores** de Firebase, nunca los datos reales.
+El modo local funciona sin ellos; para probar el modo en línea, corré
+`npm run emulators` en otra terminal. Para apuntar a producción a propósito:
+`VITE_USE_PROD_FIREBASE=true npm run dev`.
+
 ## Datos
 
 Las cartas están en `data/*.json` (contenido en español). El esquema y los

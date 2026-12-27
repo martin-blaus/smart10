@@ -21,12 +21,12 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const rtdb = getDatabase(app);
 
-// Connect to emulators in development
-if (
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1"
-) {
-  connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
-  connectFirestoreEmulator(db, "localhost", 8080);
-  connectDatabaseEmulator(rtdb, "localhost", 9000);
+// `npm run dev` talks to the local emulators (npm run emulators) so development
+// never touches live data. Opt into production with VITE_USE_PROD_FIREBASE=true.
+if (import.meta.env.DEV && import.meta.env.VITE_USE_PROD_FIREBASE !== "true") {
+  // Same host as the page, so a phone on the LAN reaches the emulators too.
+  const host = window.location.hostname;
+  connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
+  connectFirestoreEmulator(db, host, 8080);
+  connectDatabaseEmulator(rtdb, host, 9000);
 }

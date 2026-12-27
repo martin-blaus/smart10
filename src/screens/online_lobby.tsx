@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { strings, DECK_LABELS, DECK_CHOICES } from "../i18n/strings";
 import type { DeckChoice } from "../game/deck";
-import { ref, update, set } from "firebase/database";
+import { ref, update } from "firebase/database";
 import { rtdb } from "../firebase/config";
-import { buildDeck } from "../game/deck";
+import { startOnlineGame, type Room, type RoomSettings } from "../online/room";
 
 interface Props {
   roomCode: string;
   userId: string;
-  roomState: any;
+  roomState: Room;
   isHost: boolean;
   onLeave: () => void;
 }
@@ -34,7 +34,7 @@ export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }
-    } catch (err) {
+    } catch {
       // Fallback copy if share cancelled or clipboard rejected
       try {
         await navigator.clipboard.writeText(roomCode);
@@ -46,7 +46,7 @@ export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave
     }
   };
 
-  const updateSettings = async (updates: any) => {
+  const updateSettings = async (updates: Partial<RoomSettings>) => {
     if (!isHost) return;
     const settingsRef = ref(rtdb, `rooms/${roomCode}/settings`);
     await update(settingsRef, updates);
@@ -55,7 +55,7 @@ export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave
   const kickPlayer = async (playerUid: string) => {
     if (!isHost || playerUid === userId) return;
     // Remove player from RTDB
-    const updates: Record<string, any> = {};
+    const updates: Record<string, unknown> = {};
     updates[`players/${playerUid}`] = null;
     updates["order"] = roomState.order.filter((id: string) => id !== playerUid);
     await update(ref(rtdb, `rooms/${roomCode}`), updates);
@@ -64,48 +64,7 @@ export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave
   const startGame = async () => {
     if (!isHost || totalPlayers < 2) return;
 
-    // Build the initial deck and players payload
-    const deckChoice = roomState.settings.deckChoice as DeckChoice;
-    const initialDeck = buildDeck(deckChoice);
-    const targetScore = roomState.settings.targetScore;
-
-    // Gather active player structures in order
-    const orderedPlayers = roomState.order.map((uid: string) => {
-      const p = roomState.players[uid];
-      return {
-        name: p.name,
-        token: p.token,
-      };
-    });
-
-    // Create the game state using the START_GAME schema
-    // In order to avoid circular/direct state modifications, we'll write the
-    // initial state directly to /game pathway in room
-    const startPayload = {
-      type: "START_GAME",
-      players: orderedPlayers,
-      targetScore,
-      deck: initialDeck,
-      blitz: false, // customizable later
-    };
-
-    // We can dispatch START_GAME on the sync hook, but since starting requires building
-    // the game payload first, we initialize it using RTDB directly
-    const gameRef = ref(rtdb, `rooms/${roomCode}/game`);
-    
-    // We import reducer dynamically to run it
-    const { reducer } = await import("../game/logic");
-    const initialGameState = reducer(undefined as any, startPayload as any);
-
-    await set(gameRef, {
-      state: initialGameState,
-      version: 1,
-    });
-
-    // Update status to playing
-    await update(ref(rtdb, `rooms/${roomCode}`), {
-      status: "playing",
-    });
+    await startOnlineGame(roomCode, roomState);
   };
 
   const segClass = (selected: boolean) =>

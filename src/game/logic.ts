@@ -25,10 +25,11 @@ export const initialState: GameState = {
 // when null. The reducer and UI assume these are always present (e.g.
 // `revealedOptions.includes(...)`), so rehydrate them before use. Pure, so it
 // stays safe to call inside an RTDB transaction.
-export function normalizeGameState(raw: any): GameState {
+export function normalizeGameState(raw: Partial<GameState>): GameState {
   return {
+    ...initialState,
     ...raw,
-    players: (raw.players ?? []).map((p: any) => ({
+    players: (raw.players ?? []).map((p) => ({
       ...p,
       score: p.score ?? 0,
       pendingPoints: p.pendingPoints ?? 0,

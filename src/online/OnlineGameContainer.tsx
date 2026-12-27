@@ -2,8 +2,7 @@ import { useOnlineGame } from "./sync";
 import { OnlineLobbyScreen } from "../screens/online_lobby";
 import { GameScreen } from "../screens/game";
 import { ResultsScreen } from "../screens/results";
-import { leaveRoom } from "./room";
-import { strings } from "../i18n/strings";
+import { leaveRoom, startOnlineGame } from "./room";
 
 interface Props {
   roomCode: string;
@@ -63,38 +62,8 @@ export default function OnlineGameContainer({ roomCode, userId, onLeave }: Props
     return (
       <ResultsScreen
         state={gameState!}
-        onPlayAgainSame={async () => {
-          if (!isHost) return;
-          // Restart game online by resetting the game node in RTDB
-          // This matches the host startGame action but triggers RESTART on current deck
-          const { reducer } = await import("../game/logic");
-          const { buildDeck } = await import("../game/deck");
-          const nextDeck = buildDeck(roomState.settings.deckChoice);
-          const orderedPlayers = roomState.order.map((uid: string) => {
-            const p = roomState.players[uid];
-            return { name: p.name, token: p.token };
-          });
-          
-          const startPayload = {
-            type: "START_GAME",
-            players: orderedPlayers,
-            targetScore: roomState.settings.targetScore,
-            deck: nextDeck,
-            blitz: false,
-          };
-          
-          const initialGameState = reducer(undefined as any, startPayload as any);
-          
-          const { ref, set, update } = await import("firebase/database");
-          const { rtdb } = await import("../firebase/config");
-          
-          await set(ref(rtdb, `rooms/${roomCode}/game`), {
-            state: initialGameState,
-            version: 1,
-          });
-          await update(ref(rtdb, `rooms/${roomCode}`), {
-            status: "playing",
-          });
+        onPlayAgainSame={() => {
+          if (isHost) void startOnlineGame(roomCode, roomState);
         }}
         onPlayAgainNew={handleLeave}
         isOnlineHost={isHost}

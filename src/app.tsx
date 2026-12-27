@@ -19,7 +19,10 @@ export default function App() {
   if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("review") === "1") {
     return <AdminReviewScreen />;
   }
+  return <Game />;
+}
 
+function Game() {
   const [state, dispatch] = useReducer(reducer, initialState);
 
   // Refresh the card overlay (disabled flags + edited content) in the
@@ -84,9 +87,9 @@ export default function App() {
         await joinRoom(roomCode, uid, playerName, playerToken);
         setOnlineRoomCode(roomCode);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      setOnlineError(err.message || "Error al conectar con la sala.");
+      setOnlineError(err instanceof Error ? err.message : "Error al conectar con la sala.");
     } finally {
       setJoiningState(false);
     }

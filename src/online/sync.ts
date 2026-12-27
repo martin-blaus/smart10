@@ -1,11 +1,12 @@
 import { useEffect, useState, useCallback } from "react";
-import { ref, onValue, runTransaction, set } from "firebase/database";
+import { ref, onValue, runTransaction } from "firebase/database";
 import { rtdb } from "../firebase/config";
 import { GameState, Action } from "../types";
-import { reducer, normalizeGameState } from "../game/logic";
+import { initialState, reducer, normalizeGameState } from "../game/logic";
+import type { Room } from "./room";
 
 export function useOnlineGame(roomCode: string, userId: string) {
-  const [roomState, setRoomState] = useState<any>(null);
+  const [roomState, setRoomState] = useState<Room | null>(null);
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -94,7 +95,7 @@ export function useOnlineGame(roomCode: string, userId: string) {
         // If state doesn't exist yet, we only allow START_GAME to initialize it
         if (!currentVal) {
           if (action.type === "START_GAME") {
-            const initialGameState = reducer(undefined as any, action);
+            const initialGameState = reducer(initialState, action);
             return {
               state: initialGameState,
               version: 1,

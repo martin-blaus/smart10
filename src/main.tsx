@@ -8,6 +8,7 @@ import "@fontsource/nunito-sans/700.css";
 import "@fontsource/nunito-sans/800.css";
 import "./index.css";
 import App from "./app.tsx";
+import { ErrorBoundary } from "./components/error_boundary";
 import { sounds } from "./sounds";
 
 // Unlock Web Audio API context on first user gesture
@@ -19,6 +20,8 @@ window.addEventListener("pointerdown", handleGesture);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );

@@ -5,6 +5,11 @@ export const strings = {
   appTitle: "Smart10",
   tagline: "10 respuestas por carta. ¿Cuántas te animás a acertar?",
 
+  // Crash screen
+  errorTitle: "Algo salió mal",
+  errorBody: "La partida se interrumpió por un error inesperado.",
+  errorBack: "Volver al inicio",
+
   // Setup
   setupMode: "Modo",
   modeSolo: "Solitario",

@@ -1,6 +1,8 @@
 import { ref, set, get, update, onDisconnect, serverTimestamp } from "firebase/database";
 import { rtdb } from "../firebase/config";
-import type { DeckChoice } from "../game/deck";
+import { buildDeck, type DeckChoice } from "../game/deck";
+import { initialState, reducer } from "../game/logic";
+import type { GameState } from "../types";
 
 const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -25,7 +27,7 @@ export interface Room {
   players: Record<string, RoomPlayer>;
   order: string[];
   game: {
-    state: any; // GameState JSON
+    state: Partial<GameState>; // RTDB drops empty values; normalize on read
     version: number;
   } | null;
 }
@@ -106,7 +108,7 @@ export async function joinRoom(code: string, uid: string, name: string, token: s
   }
 
   // Update players list and order
-  const updates: Record<string, any> = {};
+  const updates: Record<string, unknown> = {};
   updates[`players/${uid}`] = {
     name,
     token,
@@ -140,7 +142,7 @@ export async function leaveRoom(code: string, uid: string) {
   if (!snap.exists()) return;
 
   const room = snap.val() as Room;
-  const updates: Record<string, any> = {};
+  const updates: Record<string, unknown> = {};
 
   // Remove player
   updates[`players/${uid}`] = null;
@@ -159,4 +161,25 @@ export async function leaveRoom(code: string, uid: string) {
   }
 
   await update(roomRef, updates);
+}
+
+/**
+ * Deal a fresh game to everyone in the room. Host only; used by both the lobby
+ * and "play again".
+ */
+export async function startOnlineGame(code: string, room: Room) {
+  const state = reducer(initialState, {
+    type: "START_GAME",
+    players: room.order.map((uid) => ({
+      name: room.players[uid].name,
+      token: room.players[uid].token,
+    })),
+    targetScore: room.settings.targetScore,
+    deck: buildDeck(room.settings.deckChoice),
+    blitz: false,
+  });
+  await update(ref(rtdb, `rooms/${code}`), {
+    game: { state, version: 1 },
+    status: "playing",
+  });
 }
