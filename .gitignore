@@ -6,3 +6,6 @@ dist/
 *.log
 tsconfig.tsbuildinfo
 .claude/
+
+# Reference photos of the physical deck (~1 GB) — never commit
+examples/
