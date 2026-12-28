@@ -96,7 +96,7 @@ In order of value:
 6. **Better endings.** Show the turning point: biggest pot lost, best round, comeback.
 7. **Later:** teams, category choice, difficulty.
 
-## Phase 5: Online that survives real phones (L)
+## Phase 5: Online that survives real phones (L) — done, except judging open answers (decision 1)
 
 | Problem | Check | Fix |
 | --- | --- | --- |

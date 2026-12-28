@@ -3,7 +3,8 @@ import { strings, DECK_LABELS, DECK_CHOICES } from "../i18n/strings";
 import type { DeckChoice } from "../game/deck";
 import { ref, update } from "firebase/database";
 import { rtdb } from "../firebase/config";
-import { startOnlineGame, type Room, type RoomSettings } from "../online/room";
+import { inviteLink } from "../online/room_memory";
+import { leaveRoom, startOnlineGame, type Room, type RoomSettings } from "../online/room";
 
 interface Props {
   roomCode: string;
@@ -21,28 +22,18 @@ export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave
   const playersList = roomState.players ? Object.entries(roomState.players) : [];
   const totalPlayers = playersList.length;
 
-  const copyCode = async () => {
+  const invite = async () => {
+    const url = inviteLink(roomCode);
     try {
       if (navigator.share) {
-        await navigator.share({
-          title: "¡Sumate a Smart10!",
-          text: `Sumate a mi partida de Smart10 usando el código: ${roomCode}`,
-          url: window.location.href,
-        });
+        await navigator.share({ text: strings.onlineShareText(roomCode), url });
       } else {
-        await navigator.clipboard.writeText(roomCode);
+        await navigator.clipboard.writeText(url);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }
     } catch {
-      // Fallback copy if share cancelled or clipboard rejected
-      try {
-        await navigator.clipboard.writeText(roomCode);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      } catch (e) {
-        console.error("Clipboard copy failed:", e);
-      }
+      // Share sheet dismissed or clipboard refused: the code is on screen.
     }
   };
 
@@ -52,19 +43,10 @@ export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave
     await update(settingsRef, updates);
   };
 
-  const kickPlayer = async (playerUid: string) => {
-    if (!isHost || playerUid === userId) return;
-    // Remove player from RTDB
-    const updates: Record<string, unknown> = {};
-    updates[`players/${playerUid}`] = null;
-    updates["order"] = roomState.order.filter((id: string) => id !== playerUid);
-    await update(ref(rtdb, `rooms/${roomCode}`), updates);
-  };
-
   const startGame = async () => {
     if (!isHost || totalPlayers < 2) return;
 
-    await startOnlineGame(roomCode, roomState);
+    await startOnlineGame(roomCode, userId);
   };
 
   const segClass = (selected: boolean) =>
@@ -92,8 +74,8 @@ export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave
         <span className="font-mono text-5xl font-extrabold text-parchment tracking-widest block mb-4 select-all">
           {roomCode}
         </span>
-        <button onClick={copyCode} className="btn-quiet px-6 text-sm">
-          {copied ? strings.onlineCopiedCode : "Compartir código 🔗"}
+        <button onClick={invite} className="btn-quiet px-6 text-sm">
+          {copied ? strings.onlineCopiedLink : strings.onlineShare}
         </button>
       </div>
 
@@ -134,8 +116,8 @@ export function OnlineLobbyScreen({ roomCode, userId, roomState, isHost, onLeave
                   )}
                   {isHost && !isMe && (
                     <button
-                      onClick={() => kickPlayer(uid)}
-                      className="btn-quiet w-7 h-7 !p-0 rounded-full flex items-center justify-center text-xs"
+                      onClick={() => void leaveRoom(roomCode, uid)}
+                      className="btn-quiet w-11 !min-h-11 !p-0 text-sm"
                       aria-label="Expulsar jugador"
                     >
                       ✕

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { GameState } from "../types";
 import type { GameSetup } from "../game/saved_game";
+import { TOKENS, freeToken } from "../game/tokens";
+import { invitedRoom } from "../online/room_memory";
 import { bestRun, RUN_LENGTH } from "../game/records";
 import { readStored, writeStored } from "../storage";
 import { marksText } from "./daily_result";
@@ -14,21 +16,6 @@ import { ConfirmDialog } from "../components/confirm_dialog";
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 8;
 const TARGET_OPTIONS = [10, 15, 20];
-
-const EMOJI_POOL = [
-  "🦊",
-  "🦉",
-  "🐢",
-  "🐺",
-  "🦁",
-  "🐸",
-  "🦜",
-  "🐙",
-  "🦔",
-  "🐴",
-  "🦩",
-  "🐳",
-];
 
 // Shared styling for the segmented option toggles (target score, dataset).
 const segClass = (selected: boolean, size: string) =>
@@ -103,16 +90,17 @@ export function SetupScreen({
   const [table] = useState(loadTable);
   const [howToOpen, setHowToOpen] = useState(() => readStored(HOW_TO_SEEN_KEY) !== true);
   const [confirmingReplace, setConfirmingReplace] = useState(false);
-  const [step, setStep] = useState<"landing" | "configure">("landing");
-  const [mode, setMode] = useState<Mode>("multi");
+  const [invited] = useState(invitedRoom);
+  const [step, setStep] = useState<"landing" | "configure">(invited ? "configure" : "landing");
+  const [mode, setMode] = useState<Mode>(invited ? "online" : "multi");
   const [showDevPanel, setShowDevPanel] = useState(false);
   const [names, setNames] = useState<string[]>(table.names);
   const [tokens, setTokens] = useState<string[]>(table.tokens);
   const [targetScore, setTargetScore] = useState(table.targetScore);
   const [datasetKey, setDatasetKey] = useState<DeckChoice>(table.deckChoice);
   const [blitz, setBlitz] = useState(table.blitz);
-  const [onlineAction, setOnlineAction] = useState<"create" | "join">("create");
-  const [roomCodeInput, setRoomCodeInput] = useState("");
+  const [onlineAction, setOnlineAction] = useState<"create" | "join">(invited ? "join" : "create");
+  const [roomCodeInput, setRoomCodeInput] = useState(invited ?? "");
   const [seedingState, setSeedingState] = useState<"idle" | "loading" | "success" | "error">("idle");
 
   const handleSeed = async () => {
@@ -134,7 +122,7 @@ export function SetupScreen({
       setNames((prev) => [...prev, ""]);
       setTokens((prev) => [
         ...prev,
-        EMOJI_POOL.find((e) => !prev.includes(e)) ?? EMOJI_POOL[0],
+        freeToken(prev),
       ]);
     }
   };
@@ -149,10 +137,10 @@ export function SetupScreen({
   const cycleToken = (i: number) => {
     setTokens((prev) => {
       const taken = new Set(prev.filter((_, j) => j !== i));
-      const start = EMOJI_POOL.indexOf(prev[i]);
+      const start = TOKENS.indexOf(prev[i]);
       // Advance to the next emoji not already claimed by another player.
-      for (let step = 1; step <= EMOJI_POOL.length; step++) {
-        const cand = EMOJI_POOL[(start + step) % EMOJI_POOL.length];
+      for (let step = 1; step <= TOKENS.length; step++) {
+        const cand = TOKENS[(start + step) % TOKENS.length];
         if (!taken.has(cand)) {
           return prev.map((tok, j) => (j === i ? cand : tok));
         }
@@ -339,7 +327,7 @@ export function SetupScreen({
                   placeholder="CODE"
                   maxLength={4}
                   autoComplete="off"
-                  autoFocus
+                  autoFocus={!invited}
                   className="field w-full text-center font-mono text-xl tracking-widest"
                 />
               </div>

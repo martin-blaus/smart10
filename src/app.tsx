@@ -18,7 +18,15 @@ import { ResultsScreen } from "./screens/results";
 import { DailyResultScreen } from "./screens/daily_result";
 import { AdminReviewScreen } from "./screens/admin_review";
 import { useAuth } from "./hooks/useAuth";
-import { generateRoomCode, createRoom, joinRoom } from "./online/room";
+import { canReturn, createRoom, joinRoom } from "./online/room";
+import {
+  clearInvite,
+  forgetRoom,
+  invitedRoom,
+  rememberedRoom,
+  rememberRoom,
+} from "./online/room_memory";
+import { Connecting } from "./components/connecting";
 
 // Lazy load the online game components to preserve bundle size for offline players
 const OnlineGameContainer = React.lazy(() => import("./online/OnlineGameContainer"));
@@ -52,6 +60,53 @@ function Game() {
   const [onlineRoomCode, setOnlineRoomCode] = useState<string | null>(null);
   const [onlineError, setOnlineError] = useState<string | null>(null);
   const [joiningState, setJoiningState] = useState(false);
+  // A room this device was in when the app closed. An invitation to another one
+  // wins over it.
+  const [returningTo, setReturningTo] = useState(() => {
+    const code = rememberedRoom();
+    const invited = invitedRoom();
+    return invited && invited !== code ? null : code;
+  });
+
+  useEffect(() => {
+    if (!returningTo || authLoading) return;
+    let cancelled = false;
+    let retry: ReturnType<typeof setTimeout>;
+    const attempt = async () => {
+      try {
+        const seatKept = uid !== null && (await canReturn(returningTo, uid));
+        if (cancelled) return;
+        if (seatKept) {
+          clearInvite();
+          setOnlineRoomCode(returningTo);
+        } else if (uid) {
+          forgetRoom();
+        }
+        setReturningTo(null);
+      } catch {
+        // No signal: the seat is still there, so keep trying.
+        if (!cancelled) retry = setTimeout(attempt, 2000);
+      }
+    };
+    void attempt();
+    return () => {
+      cancelled = true;
+      clearTimeout(retry);
+    };
+  }, [returningTo, authLoading, uid]);
+
+  const enterRoom = (code: string) => {
+    rememberRoom(code);
+    clearInvite();
+    setOnlineRoomCode(code);
+  };
+
+  const exitRoom = () => {
+    forgetRoom();
+    setReturningTo(null);
+    setOnlineRoomCode(null);
+    dispatch({ type: "RESTART" });
+  };
 
   const [session, setSession] = useState<Session | null>(null);
 
@@ -121,13 +176,11 @@ function Game() {
     setJoiningState(true);
     try {
       if (action === "create") {
-        const code = generateRoomCode();
-        await createRoom(code, uid, playerName, playerToken);
-        setOnlineRoomCode(code);
+        enterRoom(await createRoom(uid, playerName, playerToken));
       } else {
         if (!roomCode) throw new Error("Por favor, ingresá un código de sala.");
         await joinRoom(roomCode, uid, playerName, playerToken);
-        setOnlineRoomCode(roomCode);
+        enterRoom(roomCode);
       }
     } catch (err) {
       console.error(err);
@@ -140,34 +193,18 @@ function Game() {
   // Only the explicit act of joining/creating a room blocks the UI. Auth runs
   // in the background so offline solo/multiplayer stays playable even if
   // Firebase is unreachable or not yet configured.
-  if (joiningState) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background px-6">
-        <div className="w-10 h-10 border-4 border-brass border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-parchment-dim text-sm italic">
-          Conectando a la sala...
-        </p>
-      </div>
-    );
-  }
+  if (joiningState) return <Connecting />;
+  if (returningTo) return <Connecting onCancel={exitRoom} />;
 
   if (onlineRoomCode && uid) {
     return (
       <Suspense
-        fallback={
-          <div className="min-h-screen flex flex-col items-center justify-center bg-background px-6">
-            <div className="w-10 h-10 border-4 border-brass border-t-transparent rounded-full animate-spin mb-4" />
-            <p className="text-parchment-dim text-sm italic">Cargando sala de juego...</p>
-          </div>
-        }
+        fallback={<Connecting />}
       >
         <OnlineGameContainer
           roomCode={onlineRoomCode}
           userId={uid}
-          onLeave={() => {
-            setOnlineRoomCode(null);
-            dispatch({ type: "RESTART" });
-          }}
+          onLeave={exitRoom}
         />
       </Suspense>
     );

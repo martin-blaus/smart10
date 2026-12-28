@@ -2,8 +2,11 @@
   "rules": {
     "rooms": {
       "$roomId": {
+        // The code is the key: anyone who has it may look. Rooms can't be listed.
         ".read": "auth != null",
-        ".write": "auth != null"
+        // Members may write. Anyone else may only open a room (on a free or
+        // expired code) or add themselves to one still in its lobby.
+        ".write": "auth != null && (data.child('players').hasChild(auth.uid) || ((!data.exists() || data.child('createdAt').val() < now - 86400000) && newData.child('hostUid').val() === auth.uid) || (data.child('status').val() === 'lobby' && newData.child('status').val() === 'lobby' && newData.child('hostUid').val() === data.child('hostUid').val() && newData.child('players').hasChild(auth.uid)))"
       }
     }
   }

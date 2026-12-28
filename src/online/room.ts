@@ -1,18 +1,32 @@
-import { ref, set, get, update, onDisconnect, serverTimestamp } from "firebase/database";
+import {
+  get,
+  onValue,
+  ref,
+  runTransaction,
+  serverTimestamp,
+  set,
+  update,
+  type DataSnapshot,
+} from "firebase/database";
 import { rtdb } from "../firebase/config";
 import { buildDeck, type DeckChoice } from "../game/deck";
 import { getSeenCards } from "../game/seen_cards";
 import { initialState, reducer } from "../game/logic";
+import { freeToken } from "../game/tokens";
 import type { GameState } from "../types";
 
 const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const MAX_PLAYERS = 8;
+// A code can be reused after this long. Matches database.rules.json.
+const ROOM_LIFETIME_MS = 24 * 60 * 60 * 1000;
 
 export interface RoomPlayer {
   name: string;
   token: string;
   joinedAt: number;
   connected: boolean;
-  left?: boolean; // walked out mid-game; still in `order`, see leaveGame
+  left?: boolean; // walked out mid-game; still in `order`, see leaveRoom
+  skipped?: boolean; // the others gave up waiting; cleared on reconnecting
 }
 
 export interface RoomSettings {
@@ -22,7 +36,7 @@ export interface RoomSettings {
 }
 
 export interface Room {
-  createdAt: object;
+  createdAt: number;
   hostUid: string;
   status: "lobby" | "playing" | "finished";
   settings: RoomSettings;
@@ -34,177 +48,167 @@ export interface Room {
   } | null;
 }
 
-/**
- * Generate a random 4-character uppercase alphanumeric room code.
- * Excludes confusing characters like 0, O, 1, I.
- */
-export function generateRoomCode(): string {
-  let code = "";
-  for (let i = 0; i < 4; i++) {
-    const idx = Math.floor(Math.random() * ROOM_CODE_CHARS.length);
-    code += ROOM_CODE_CHARS[idx];
-  }
-  return code;
+const roomRef = (code: string) => ref(rtdb, `rooms/${code}`);
+
+// Codes avoid characters that are easy to confuse, like 0 and O.
+function generateRoomCode(): string {
+  return Array.from(
+    { length: 4 },
+    () => ROOM_CODE_CHARS[Math.floor(Math.random() * ROOM_CODE_CHARS.length)],
+  ).join("");
 }
 
-/**
- * Create a new room in Firebase RTDB.
- */
-export async function createRoom(
+// Change a room atomically, so people acting at once can't undo each other.
+// `change` may run several times; returning undefined leaves the room as it is
+// and null deletes it. Resolves to whether anything was written.
+async function changeRoom(
   code: string,
-  hostUid: string,
-  hostName: string,
-  hostToken: string,
-  targetScore: number = 15,
-  deckChoice: DeckChoice = "original"
-) {
-  const roomRef = ref(rtdb, `rooms/${code}`);
-  
-  // Verify room doesn't exist already
-  const snap = await get(roomRef);
-  if (snap.exists()) {
-    throw new Error("Room code already exists. Please retry.");
+  change: (room: Room) => Room | null | undefined,
+): Promise<boolean> {
+  // A transaction starts from the locally cached value. Without a listener that
+  // is "no room", which would be rejected instead of retried.
+  let stop = () => {};
+  const first = await new Promise<DataSnapshot>((resolve, reject) => {
+    stop = onValue(roomRef(code), resolve, reject);
+  });
+  try {
+    if (!first.exists()) return false;
+    const { committed } = await runTransaction(
+      roomRef(code),
+      (room: Room | null) => (room === null ? undefined : change(room)),
+      { applyLocally: false },
+    );
+    return committed;
+  } finally {
+    stop();
   }
+}
 
-  const roomData = {
-    createdAt: serverTimestamp(),
-    hostUid,
-    status: "lobby",
-    settings: {
-      targetScore,
-      deckChoice,
-    },
-    players: {
-      [hostUid]: {
-        name: hostName,
-        token: hostToken,
-        joinedAt: Date.now(),
-        connected: true,
-      },
-    },
-    order: [hostUid],
-    game: null,
-  };
+// Not taking turns until they come back.
+export const isAway = (p: RoomPlayer | undefined) =>
+  p !== undefined && (p.left === true || (p.skipped === true && !p.connected));
 
-  await set(roomRef, roomData);
-  setupPresence(code, hostUid);
+// Who should run the room if `hostUid` can't: the first connected player.
+export function nextHost(room: Room): string | undefined {
+  const others = room.order.filter(
+    (uid) => uid !== room.hostUid && room.players[uid] && !room.players[uid].left,
+  );
+  return others.find((uid) => room.players[uid].connected) ?? others[0];
+}
+
+const isGameOn = (room: Room) =>
+  room.status === "playing" && room.game?.state.phase !== "gameOver";
+
+/** Open a room and return its code. */
+export async function createRoom(uid: string, name: string, token: string): Promise<string> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = generateRoomCode();
+    const existing = (await get(roomRef(code))).val() as Room | null;
+    if (existing && existing.createdAt > Date.now() - ROOM_LIFETIME_MS) continue;
+    await set(roomRef(code), {
+      createdAt: serverTimestamp(),
+      hostUid: uid,
+      status: "lobby",
+      settings: { targetScore: 15, deckChoice: "original" } satisfies RoomSettings,
+      players: { [uid]: { name, token, joinedAt: Date.now(), connected: true } },
+      order: [uid],
+    });
+    return code;
+  }
+  throw new Error("No se pudo crear la sala. Probá de nuevo.");
 }
 
 /**
- * Join an existing room in Firebase RTDB.
+ * Join a room, or return to it: someone already on the list gets their seat
+ * back even mid-game.
  */
 export async function joinRoom(code: string, uid: string, name: string, token: string) {
-  const roomRef = ref(rtdb, `rooms/${code}`);
-  const snap = await get(roomRef);
-  if (!snap.exists()) {
-    throw new Error("La sala no existe.");
-  }
+  let problem = "La sala no existe.";
+  const joined = await changeRoom(code, (room) => {
+    const seat = room.players[uid];
+    if (seat) {
+      room.players[uid] = { ...seat, connected: true };
+      delete room.players[uid].left;
+      delete room.players[uid].skipped;
+      return room;
+    }
+    if (room.status !== "lobby") {
+      problem = "La partida ya comenzó o terminó.";
+      return undefined;
+    }
+    const others = Object.values(room.players);
+    if (others.length >= MAX_PLAYERS) {
+      problem = `La sala está llena (máximo ${MAX_PLAYERS} jugadores).`;
+      return undefined;
+    }
+    room.players[uid] = {
+      name,
+      token: freeToken(others.map((p) => p.token), token),
+      joinedAt: Date.now(),
+      connected: true,
+    };
+    room.order = [...room.order, uid];
+    return room;
+  });
+  if (!joined) throw new Error(problem);
+}
 
-  const room = snap.val() as Room;
-  if (room.status !== "lobby") {
-    throw new Error("La partida ya comenzó o terminó.");
-  }
-
-  if (room.players && Object.keys(room.players).length >= 8) {
-    throw new Error("La sala está llena (máximo 8 jugadores).");
-  }
-
-  // Update players list and order
-  const updates: Record<string, unknown> = {};
-  updates[`players/${uid}`] = {
-    name,
-    token,
-    joinedAt: Date.now(),
-    connected: true,
-  };
-
-  if (!room.order.includes(uid)) {
-    updates["order"] = [...room.order, uid];
-  }
-
-  await update(roomRef, updates);
-  setupPresence(code, uid);
+/** Whether this player still has a seat to go back to after a reload. */
+export async function canReturn(code: string, uid: string): Promise<boolean> {
+  const room = (await get(roomRef(code))).val() as Room | null;
+  const seat = room?.players?.[uid];
+  return !!seat && !seat.left && room!.createdAt > Date.now() - ROOM_LIFETIME_MS;
 }
 
 /**
- * Setup connection monitoring to set connected: false on player disconnect.
- */
-export function setupPresence(code: string, uid: string) {
-  const playerConnectedRef = ref(rtdb, `rooms/${code}/players/${uid}/connected`);
-  // When disconnected from the Firebase server, set connected to false
-  onDisconnect(playerConnectedRef).set(false);
-}
-
-/**
- * Leave a room. If host leaves, we can handle it (optional/V1 alerts user).
+ * Take a player out of the room: themselves leaving, or the host removing them.
+ * Turns are matched to `order` by position, so while a game is on they stay
+ * listed but marked as gone, and the host's device plays past them.
  */
 export async function leaveRoom(code: string, uid: string) {
-  const roomRef = ref(rtdb, `rooms/${code}`);
-  const snap = await get(roomRef);
-  if (!snap.exists()) return;
-
-  const room = snap.val() as Room;
-  const updates: Record<string, unknown> = {};
-
-  // Remove player
-  updates[`players/${uid}`] = null;
-  updates["order"] = room.order.filter(id => id !== uid);
-
-  // If host leaves, and other players are left, designate a new host (or end room)
-  if (room.hostUid === uid) {
-    const remainingPlayers = room.order.filter(id => id !== uid);
-    if (remainingPlayers.length > 0) {
-      updates["hostUid"] = remainingPlayers[0];
+  await changeRoom(code, (room) => {
+    if (!room.players[uid]) return undefined;
+    const heir = room.hostUid === uid ? nextHost(room) : room.hostUid;
+    if (!heir) return null; // last one out
+    room.hostUid = heir;
+    if (isGameOn(room)) {
+      room.players[uid] = { ...room.players[uid], left: true, connected: false };
     } else {
-      // Room empty, remove room
-      await set(roomRef, null);
-      return;
+      delete room.players[uid];
+      room.order = room.order.filter((id) => id !== uid);
     }
-  }
-
-  await update(roomRef, updates);
+    return room;
+  });
 }
 
-/**
- * Leave while a game is on. Turns are matched to `order` by position, so the
- * player stays listed but marked as gone; the host's device plays past them.
- */
-export async function leaveGame(code: string, uid: string, room: Room) {
-  const updates: Record<string, unknown> = {
-    [`players/${uid}/left`]: true,
-    [`players/${uid}/connected`]: false,
-  };
-  if (room.hostUid === uid) {
-    const others = room.order.filter((id) => id !== uid && !room.players[id]?.left);
-    const heir = others.find((id) => room.players[id]?.connected) ?? others[0];
-    if (!heir) {
-      await set(ref(rtdb, `rooms/${code}`), null);
-      return;
-    }
-    updates.hostUid = heir;
-  }
-  await update(ref(rtdb, `rooms/${code}`), updates);
+/** Stop waiting for a disconnected player until they come back. */
+export async function skipPlayer(code: string, uid: string) {
+  await update(ref(rtdb, `rooms/${code}/players/${uid}`), { skipped: true });
+}
+
+/** Take over from a host who is gone, unless somebody already has. */
+export async function claimHost(code: string, uid: string, from: string) {
+  await runTransaction(ref(rtdb, `rooms/${code}/hostUid`), (current) =>
+    current === from ? uid : undefined,
+  );
 }
 
 /**
  * Deal a fresh game to everyone in the room. Host only; used by both the lobby
  * and "play again".
  */
-export async function startOnlineGame(code: string, room: Room) {
-  const order = room.order.filter((uid) => !room.players[uid].left);
-  const state = reducer(initialState, {
-    type: "START_GAME",
-    players: order.map((uid) => ({
-      name: room.players[uid].name,
-      token: room.players[uid].token,
-    })),
-    targetScore: room.settings.targetScore,
-    deck: buildDeck(room.settings.deckChoice, undefined, getSeenCards()),
-    blitz: false,
-  });
-  await update(ref(rtdb, `rooms/${code}`), {
-    order,
-    game: { state, version: 1 },
-    status: "playing",
+export async function startOnlineGame(code: string, uid: string) {
+  await changeRoom(code, (room) => {
+    if (room.hostUid !== uid || isGameOn(room)) return undefined;
+    const order = room.order.filter((id) => room.players[id] && !room.players[id].left);
+    const players = Object.fromEntries(order.map((id) => [id, room.players[id]]));
+    const state = reducer(initialState, {
+      type: "START_GAME",
+      players: order.map((id) => ({ name: players[id].name, token: players[id].token })),
+      targetScore: room.settings.targetScore,
+      deck: buildDeck(room.settings.deckChoice, undefined, getSeenCards()),
+      blitz: false,
+    });
+    return { ...room, order, players, status: "playing", game: { state, version: 1 } };
   });
 }

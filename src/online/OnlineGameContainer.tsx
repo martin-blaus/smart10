@@ -1,9 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useOnlineGame } from "./sync";
+import { usePresence } from "./usePresence";
+import { useHeldFor } from "../hooks/useHeldFor";
 import { OnlineLobbyScreen } from "../screens/online_lobby";
 import { GameScreen } from "../screens/game";
 import { ResultsScreen } from "../screens/results";
-import { leaveGame, leaveRoom, startOnlineGame } from "./room";
+import { Connecting } from "../components/connecting";
+import { strings } from "../i18n/strings";
+import { claimHost, isAway, leaveRoom, nextHost, skipPlayer, startOnlineGame } from "./room";
 
 interface Props {
   roomCode: string;
@@ -11,28 +15,49 @@ interface Props {
   onLeave: () => void;
 }
 
+// How long someone may be gone before the others can act on it. Long enough for
+// a refresh or a patch of bad signal.
+const SKIP_AFTER_MS = 8_000;
+const REPLACE_HOST_AFTER_MS = 10_000;
+// In the lobby nothing is stuck, and the host is often off sending the code.
+const REPLACE_LOBBY_HOST_AFTER_MS = 60_000;
+const OFFLINE_NOTICE_AFTER_MS = 3_000;
+
 export default function OnlineGameContainer({ roomCode, userId, onLeave }: Props) {
   const { roomState, gameState, loading, error, dispatch, isHost } = useOnlineGame(roomCode, userId);
+  const [leaving, setLeaving] = useState(false);
+  const me = roomState?.players?.[userId];
+  const online = usePresence(roomCode, userId, me);
+  const showOffline = useHeldFor(!online, OFFLINE_NOTICE_AFTER_MS);
 
-  // Someone who left can't take their turns: the host's device gives them up.
+  // Someone away can't take their turns: the host's device gives them up.
   const turnUid = gameState ? roomState?.order[gameState.currentPlayerIndex] : undefined;
-  const turnAbandoned = turnUid !== undefined && roomState?.players[turnUid]?.left === true;
+  const turnPlayer = turnUid !== undefined ? roomState?.players[turnUid] : undefined;
+  const turnAbandoned = isAway(turnPlayer);
   useEffect(() => {
     if (!isHost || !turnAbandoned || gameState?.phase !== "playing") return;
     const { turn, pendingOptionIndex } = gameState;
     void dispatch({ type: pendingOptionIndex === null ? "PASS" : "FORFEIT", turn });
   }, [isHost, turnAbandoned, gameState, dispatch]);
 
-  const handleQuitGame = async () => {
-    try {
-      if (roomState) await leaveGame(roomCode, userId, roomState);
-    } catch (err) {
-      console.error("Error leaving game:", err);
-    }
-    onLeave();
-  };
+  const turnDropped = turnPlayer !== undefined && !turnPlayer.connected && !turnAbandoned;
+  const canSkip = useHeldFor(online && turnDropped, SKIP_AFTER_MS, turnUid);
+
+  // One agreed heir, so the devices don't race for it.
+  const hostUid = roomState?.hostUid;
+  const hostGone = hostUid !== undefined && !roomState?.players[hostUid]?.connected;
+  const amHeir = roomState !== null && nextHost(roomState) === userId;
+  const takeOver = useHeldFor(
+    online && hostGone && amHeir,
+    roomState?.status === "lobby" ? REPLACE_LOBBY_HOST_AFTER_MS : REPLACE_HOST_AFTER_MS,
+    hostUid,
+  );
+  useEffect(() => {
+    if (takeOver && hostUid) claimHost(roomCode, userId, hostUid).catch(console.error);
+  }, [takeOver, hostUid, roomCode, userId]);
 
   const handleLeave = async () => {
+    setLeaving(true);
     try {
       await leaveRoom(roomCode, userId);
     } catch (err) {
@@ -41,71 +66,74 @@ export default function OnlineGameContainer({ roomCode, userId, onLeave }: Props
     onLeave();
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background px-6">
-        <div className="w-10 h-10 border-4 border-brass border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-parchment-dim text-sm italic">Conectando a la sala...</p>
-      </div>
-    );
-  }
+  if (loading || leaving) return <Connecting onCancel={onLeave} />;
 
-  if (error || !roomState) {
+  if (error || !roomState || !me || me.left) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background px-6 text-center max-w-sm mx-auto">
         <span className="text-4xl mb-4">⚠️</span>
-        <h2 className="text-xl font-bold text-parchment mb-2">Error de conexión</h2>
-        <p className="text-wrong-hi text-sm mb-6">{error || "La sala no se pudo encontrar."}</p>
+        <h2 className="text-xl font-bold text-parchment mb-2">{strings.onlineOutTitle}</h2>
+        <p className="text-wrong-hi text-sm mb-6">{error || strings.onlineOutBody}</p>
         <button onClick={onLeave} className="btn-brass px-8 py-2.5">
-          Volver al inicio
+          {strings.backHome}
         </button>
       </div>
     );
   }
 
-  // 1. Lobby Phase
-  if (roomState.status === "lobby") {
+  const offlineNotice = showOffline && (
+    <p
+      role="status"
+      className="fixed inset-x-0 top-0 z-50 bg-wrong text-white text-center text-sm font-semibold py-2 px-4"
+    >
+      {strings.onlineReconnecting}
+    </p>
+  );
+
+  if (roomState.status === "lobby" || !gameState) {
     return (
-      <OnlineLobbyScreen
-        roomCode={roomCode}
-        userId={userId}
-        roomState={roomState}
-        isHost={isHost}
-        onLeave={handleLeave}
-      />
+      <>
+        {offlineNotice}
+        <OnlineLobbyScreen
+          roomCode={roomCode}
+          userId={userId}
+          roomState={roomState}
+          isHost={isHost}
+          onLeave={handleLeave}
+        />
+      </>
     );
   }
 
-  // 2. GameOver Phase (handled when game status is finished or state.phase is gameOver)
-  if (roomState.status === "finished" || (gameState && gameState.phase === "gameOver")) {
+  if (gameState.phase === "gameOver") {
     return (
-      <ResultsScreen
-        state={gameState!}
-        onPlayAgainSame={() => {
-          if (isHost) void startOnlineGame(roomCode, roomState);
-        }}
-        onPlayAgainNew={handleLeave}
-        isOnlineHost={isHost}
-      />
+      <>
+        {offlineNotice}
+        <ResultsScreen
+          state={gameState}
+          onPlayAgainSame={() => void startOnlineGame(roomCode, userId)}
+          onPlayAgainNew={handleLeave}
+          isOnlineHost={isHost}
+        />
+      </>
     );
   }
 
-  // 3. Gameplay Phase
-  if (gameState) {
-    const currentPlayerUid = roomState.order?.[gameState.currentPlayerIndex];
-    const isMyTurn = currentPlayerUid === userId;
-    return (
+  return (
+    <>
+      {offlineNotice}
       <GameScreen
         state={gameState}
         dispatch={dispatch}
         userId={userId}
         online
-        isMyTurn={isMyTurn}
+        isMyTurn={turnUid === userId}
         isHost={isHost}
-        onQuit={handleQuitGame}
+        turnDropped={turnDropped}
+        onSkipTurn={canSkip && turnUid ? () => void skipPlayer(roomCode, turnUid) : undefined}
+        quitWarning={strings.onlineQuitWarning(roomCode)}
+        onQuit={handleLeave}
       />
-    );
-  }
-
-  return null;
+    </>
+  );
 }

@@ -36,6 +36,9 @@ interface Props {
   isHost?: boolean;
   onRestart?: () => void; // deal again with the same table; local games only
   onQuit: () => void;
+  quitWarning?: string; // asked before quitting; local games are saved instead
+  turnDropped?: boolean; // online: whoever's turn it is lost their connection
+  onSkipTurn?: () => void; // online: present once they've been gone long enough
   bestScore?: number | null; // solo runs: the score to beat
 }
 
@@ -50,6 +53,9 @@ export function GameScreen({
   isHost = true,
   onRestart,
   onQuit,
+  quitWarning,
+  turnDropped = false,
+  onSkipTurn,
   bestScore = null,
 }: Props) {
   // In pass-and-play everyone shares the device, so anyone can act. Online,
@@ -205,7 +211,7 @@ export function GameScreen({
       onOpenChange={setMenuOpen}
       onRestart={onRestart}
       onQuit={onQuit}
-      quitWarning={online ? strings.onlineQuitWarning : undefined}
+      quitWarning={quitWarning}
     />
   );
 
@@ -371,8 +377,15 @@ export function GameScreen({
       {online && !isMyTurn ? (
         <div className="panel text-center py-3 mt-1 rounded-2xl border border-brass/10">
           <p className="text-sm text-parchment-dim italic">
-            {strings.onlineWaitingTurnOf(current.name)}
+            {turnDropped
+              ? strings.onlineDropped(current.name)
+              : strings.onlineWaitingTurnOf(current.name)}
           </p>
+          {onSkipTurn && (
+            <button id="skip-btn" onClick={onSkipTurn} className="btn-quiet mt-2">
+              {strings.onlineSkipTurn}
+            </button>
+          )}
         </div>
       ) : (
         <button

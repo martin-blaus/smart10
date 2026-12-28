@@ -8,7 +8,7 @@ import { loadSavedGame } from "./game/saved_game";
 vi.mock("./components/card_voting", () => ({ CardVoting: () => null }));
 vi.mock("./firebase/card_overlay", () => ({ fetchCardOverlay: () => Promise.resolve() }));
 vi.mock("./firebase/seed", () => ({ seedDatabase: vi.fn() }));
-vi.mock("./online/room", () => ({}));
+vi.mock("./online/room", () => ({ canReturn: () => Promise.resolve(false) }));
 vi.mock("./online/OnlineGameContainer", () => ({ default: () => null }));
 vi.mock("./hooks/useAuth", () => ({ useAuth: () => ({ uid: null, loading: false }) }));
 
