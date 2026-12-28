@@ -35,6 +35,8 @@ export default defineConfig({
         // woff2 only: every installable browser supports it, and precaching
         // the ~20 woff fallbacks @fontsource ships would double the offline
         // cache for zero benefit.
+        // Firebase serves its sign-in pages under /__/.
+        navigateFallbackDenylist: [/^\/__\//],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
       },
     }),

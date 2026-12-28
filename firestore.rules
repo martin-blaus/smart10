@@ -11,20 +11,43 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
 
-    // Cards Collection
+    // Who may edit cards: one document per account, named by its uid. No rule
+    // lets an app write here, so admins are only added in the Firebase console.
+    match /admins/{uid} {
+      allow get: if signedIn() && isOwner(uid);
+    }
+
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // One vote: nothing but the counters changes, and each by at most 1.
+    function steps(before, after, field) {
+      return after.get(field, 0) is int
+        && after.get(field, 0) - before.get(field, 0) <= 1
+        && after.get(field, 0) - before.get(field, 0) >= -1;
+    }
+    function isVote(before, after) {
+      return after.diff(before).affectedKeys().hasOnly(['likesCount', 'dislikesCount', 'updatedAt'])
+        && steps(before, after, 'likesCount')
+        && steps(before, after, 'dislikesCount');
+    }
+    function isEdit(before, after) {
+      return after.diff(before).affectedKeys().hasOnly(['disabled', 'question', 'options', 'updatedAt']);
+    }
+
+    // Cards Collection: vote counters and edits laid over the bundled cards.
+    // Documents are created by a card's first vote or edit.
     match /cards/{cardId} {
       allow read: if true; // Publicly readable
-      // Either an authored card (has creatorId), or a counter doc created on
-      // demand by the first vote (set+merge writes only counter fields).
       allow create: if signedIn() && (
-                      request.resource.data.creatorId == request.auth.uid ||
-                      request.resource.data.keys().hasOnly(['likesCount', 'dislikesCount', 'updatedAt'])
+                      isVote({}, request.resource.data) ||
+                      (isEdit({}, request.resource.data) && isAdmin())
                     );
-      // Allow updates to vote counters (player feedback) plus admin-review
-      // fields (soft-disable + content edits). Not security-sensitive: this is
-      // a fun game and the review screen is an unlinked route.
-      allow update: if signedIn() &&
-                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'dislikesCount', 'disabled', 'question', 'options', 'updatedAt']);
+      allow update: if signedIn() && (
+                      isVote(resource.data, request.resource.data) ||
+                      (isEdit(resource.data, request.resource.data) && isAdmin())
+                    );
       allow delete: if false; // Cards are soft-disabled, never hard-deleted
     }
 

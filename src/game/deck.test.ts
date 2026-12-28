@@ -1,5 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { buildDeck } from "./deck";
+import { afterEach, describe, it, expect } from "vitest";
+import { setOverlay } from "./card_store";
+import { buildDeck, getCard } from "./deck";
 import { ALL_CARDS, DATASETS } from "../../data";
 
 describe("buildDeck", () => {
@@ -24,5 +25,31 @@ describe("buildDeck", () => {
     const unseen = all.length - seen.length;
     expect(new Set(deck.slice(0, unseen))).toEqual(new Set(all.slice(15)));
     expect(new Set(deck.slice(unseen, unseen + 10))).toEqual(new Set(seen.slice(0, 10)));
+  });
+});
+
+describe("edited cards", () => {
+  const base = getCard("orig-001")!;
+  const edit = (entry: object) => {
+    setOverlay(new Map([[base.id, entry]]));
+    return getCard(base.id);
+  };
+  afterEach(() => setOverlay(new Map()));
+
+  it("uses a well-formed edit", () => {
+    expect(edit({ question: "¿Otra?" })?.question).toBe("¿Otra?");
+  });
+
+  it.each([
+    ["an empty question", { question: " " }],
+    ["a question that isn't text", { question: 5 }],
+    ["no options", { options: [] }],
+    ["too few options", { options: base.options.slice(1) }],
+    ["empty options", { options: base.options.map(() => null) }],
+    ["options without a text", { options: base.options.map((o) => ({ ...o, text: "" })) }],
+    ["options of no known type", { options: base.options.map((o) => ({ text: o.text })) }],
+    ["an info that isn't text", { options: base.options.map((o) => ({ ...o, info: {} })) }],
+  ])("falls back to the original card on %s", (_, entry) => {
+    expect(edit(entry)).toBe(base);
   });
 });

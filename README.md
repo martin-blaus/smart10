@@ -77,8 +77,17 @@ Para agregar preguntas, sumá objetos al arreglo `cards`. Para authoring guiado
 
 ```bash
 npm run build
-npx -y firebase-tools@latest deploy --only hosting,database
+npx -y firebase-tools@latest deploy --only hosting,database,firestore:rules
 ```
+
+## Editar cartas
+
+`/?review=1` permite editar o deshabilitar cartas, solo a cuentas autorizadas:
+
+1. En la consola de Firebase, activá Google en Authentication → Sign-in method.
+2. Entrá a `/?review=1` con tu cuenta de Google y copiá el ID que muestra.
+3. En Firestore, creá un documento con ese ID en la colección `admins` (puede
+   quedar sin campos).
 
 
 `firebase.json` sirve `dist/` con reescritura SPA a `/index.html`.

@@ -1,7 +1,7 @@
 /* global console, process, localStorage, fetch, setTimeout, URL */
 // Plays online games in several browsers against the local emulators and breaks
 // them on purpose: refreshes, lost connections, a vanished host, simultaneous
-// joins. Run with `npm run test:online`, which starts the emulators. An argument
+// joins. Also covers who may vote on and edit cards. Run with `npm run test:online`, which starts the emulators. An argument
 // runs only the scenarios whose name contains it.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
@@ -29,6 +29,42 @@ async function until(what, check) {
     await new Promise((r) => setTimeout(r, 150));
   }
   assert.fail(`timed out: ${what}`);
+}
+
+// An anonymous visitor talking to the servers directly, without the app.
+async function signUp() {
+  const res = await fetch(
+    "http://localhost:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    },
+  );
+  return res.json();
+}
+
+const STORE =
+  "http://localhost:8080/v1/projects/smart10-cb385/databases/(default)/documents";
+async function store(method, path, token, fields) {
+  const mask = Object.keys(fields)
+    .map((f) => `updateMask.fieldPaths=${f}`)
+    .join("&");
+  const res = await fetch(`${STORE}/${path}?${mask}`, {
+    method,
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ fields }),
+  });
+  return res.status;
+}
+async function card(id) {
+  const res = await fetch(`${STORE}/cards/${id}`, {
+    headers: { Authorization: "Bearer owner" },
+  });
+  const { fields = {} } = await res.json();
+  return Object.fromEntries(
+    Object.entries(fields).map(([k, v]) => [k, Number(v.integerValue)]),
+  );
 }
 
 // A phone: its own storage and identity, and a connection that can be cut.
@@ -205,18 +241,121 @@ const scenarios = {
     assert.equal(Object.keys((await room(code)).players).length, 1);
   },
 
+  async "players can vote on cards but not change them"() {
+    const { ana, beto, code } = await table();
+    await ana.plant();
+    await beto.plant();
+    const id = (await room(code)).game.state.currentCardId;
+    await ana.page.locator("#next-round-btn").waitFor(WAIT);
+    const like = () => ana.button(/^Me gusta/).click(WAIT);
+    const dislike = () => ana.button(/^No me gusta/).click(WAIT);
+    await like();
+    await until(
+      "the like counts",
+      async () => (await card(id))?.likesCount === 1,
+    );
+    await dislike();
+    await until("the vote moves", async () => {
+      const c = await card(id);
+      return c.likesCount === 0 && c.dislikesCount === 1;
+    });
+    await dislike();
+    await until(
+      "the vote is withdrawn",
+      async () => (await card(id)).dislikesCount === 0,
+    );
+
+    const { idToken, localId } = await signUp();
+    const edit = (path, fields) => store("PATCH", path, idToken, fields);
+    const text = { stringValue: "hacked" };
+    assert.equal(
+      await edit(`cards/${id}`, { question: text }),
+      403,
+      "edit a card",
+    );
+    assert.equal(
+      await edit(`cards/${id}`, { disabled: { booleanValue: true } }),
+      403,
+      "hide one",
+    );
+    assert.equal(
+      await edit(`cards/${id}`, { likesCount: { integerValue: 99 } }),
+      403,
+      "stuff votes",
+    );
+    assert.equal(
+      await edit("cards/arg-new", { likesCount: { integerValue: 99 } }),
+      403,
+      "and new",
+    );
+    assert.equal(
+      await edit("cards/arg-new", { likesCount: text }),
+      403,
+      "junk votes",
+    );
+    const own = { creatorId: { stringValue: localId }, question: text };
+    assert.equal(
+      await edit("cards/arg-new", own),
+      403,
+      "create an edited card",
+    );
+    assert.equal(
+      await edit(`admins/${localId}`, { ok: { booleanValue: true } }),
+      403,
+      "self-promote",
+    );
+  },
+
+  async "an admin signs in with Google and edits cards"() {
+    const admin = await phone();
+    await admin.open("?review=1");
+    const opened = admin.page.waitForEvent("popup");
+    await admin.button("Entrar con Google").click();
+    const google = await opened;
+    // The emulator's page ignores clicks until its scripts have loaded.
+    const generate = google.getByText("Auto-generate user information");
+    await until("the account form opens", async () => {
+      await google.getByText("Add new account").click();
+      return generate.waitFor({ timeout: 1000 }).then(
+        () => true,
+        () => false,
+      );
+    });
+    await generate.dispatchEvent("click");
+    await google
+      .getByRole("button", { name: /sign in with google/i })
+      .dispatchEvent("click");
+    await admin.sees("Sin permiso");
+    const uid = await admin.page.locator("#admin-uid").innerText();
+    assert.equal(await store("PATCH", `admins/${uid}`, "owner", {}), 200);
+    await admin.sees("Revisión de cartas"); // let in without a reload
+
+    const first = admin.page
+      .locator(".panel")
+      .filter({ hasText: "Editar" })
+      .first();
+    await first.getByRole("button", { name: "Editar" }).click();
+    const question = admin.page.locator("textarea");
+    const save = admin.button("Guardar");
+    await question.fill("");
+    await save.click();
+    await admin.sees("Faltan datos");
+    await question.fill("¿Pregunta corregida?");
+    await save.click();
+    await question.waitFor({ ...WAIT, state: "detached" });
+    await admin.sees("¿Pregunta corregida?");
+    const edited = admin.page
+      .locator(".panel")
+      .filter({ hasText: "¿Pregunta corregida?" });
+    await edited.getByRole("button", { name: "Deshabilitar" }).click();
+    await edited.getByRole("button", { name: "Habilitar" }).click(WAIT);
+    await edited.getByRole("button", { name: "Deshabilitar" }).waitFor(WAIT);
+  },
+
   async "outsiders can't write to a room"() {
     const { ana, code } = await table();
     const lobby = await (await phone()).create("Zoe");
-    const signUp = await fetch(
-      "http://localhost:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "{}",
-      },
-    );
-    const { idToken, localId } = await signUp.json();
+    const { idToken, localId } = await signUp();
     const call = async (method, path, body) => {
       const url = new URL(`${DB}/${path}.json?${NS}&auth=${idToken}`);
       return (await fetch(url, { method, body: body && JSON.stringify(body) }))

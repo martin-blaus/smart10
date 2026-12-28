@@ -116,7 +116,7 @@ A future "leave game" button must not remove the player from `order`: turns are 
 
 ## Phase 6: Content and housekeeping (M)
 
-**Security**
+**Security** — done
 
 - Any anonymous user can rewrite any card for all players. In the emulator, one bad edit made the app go blank for anyone dealt that card, and it is cached on their device [R]. The rules comment calls this open access intentional, but the effect is worse than it suggests. Restrict edits to your account and validate cards before using them.
 - Vote counts can be set to any number [R].

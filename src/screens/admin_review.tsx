@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { collection, onSnapshot, doc, updateDoc } from "firebase/firestore";
+import { collection, doc, onSnapshot, setDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
+import { ALL_CARDS } from "../../data";
+import { isPlayable } from "../game/card_check";
+import { useAdmin } from "../hooks/useAdmin";
 
-// Hidden card-review screen (reached via ?review=1). Lists Firestore cards
-// sorted by dislikes so bad cards surface first, and lets an admin soft-disable
-// or edit them. Not security-gated — it's a fun game and the route is unlinked.
+// Card-review screen (reached via ?review=1). Lists every card, most disliked
+// first, so an admin can disable or edit the bad ones.
 
 interface AdminOption {
   text: string;
@@ -26,37 +28,103 @@ interface AdminCard {
   disabled?: boolean;
 }
 
+const CARD =
+  "min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center max-w-sm mx-auto";
+
 export function AdminReviewScreen() {
+  const { user, isAdmin, signIn, signOut } = useAdmin();
+  const [error, setError] = useState<string | null>(null);
+
+  if (user === undefined || (user && isAdmin === null)) {
+    return <p className={`${CARD} text-parchment-dim`}>Cargando…</p>;
+  }
+
+  if (!user) {
+    return (
+      <div className={CARD}>
+        <h1 className="font-display text-2xl font-bold text-parchment">Revisión de cartas</h1>
+        <p className="text-parchment-dim text-sm">Solo para quien administra el juego.</p>
+        <button
+          onClick={() => {
+            setError(null);
+            signIn().catch((e) => {
+              console.error(e);
+              setError("No se pudo iniciar sesión. Probá de nuevo.");
+            });
+          }}
+          className="btn-brass px-6"
+        >
+          Entrar con Google
+        </button>
+        {error && <p role="alert" className="text-wrong-hi text-sm">{error}</p>}
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className={CARD}>
+        <h1 className="font-display text-2xl font-bold text-parchment">Sin permiso</h1>
+        <p className="text-parchment-dim text-sm">
+          {user.email} no puede editar cartas. Para darle permiso, creá en Firestore un documento en
+          la colección <b>admins</b> con este ID:
+        </p>
+        <code id="admin-uid" className="panel select-all break-all text-sm text-parchment p-3">{user.uid}</code>
+        <button onClick={() => void signOut()} className="btn-quiet">
+          Cerrar sesión
+        </button>
+      </div>
+    );
+  }
+
+  return <CardReview onSignOut={() => void signOut()} />;
+}
+
+function CardReview({ onSignOut }: { onSignOut: () => void }) {
   const [cards, setCards] = useState<AdminCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<AdminCard | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
+  // The database only holds votes and edits; the cards themselves ship with the
+  // app.
   useEffect(() => {
-    const unsub = onSnapshot(collection(db, "cards"), (snap) => {
-      const list: AdminCard[] = [];
-      snap.forEach((d) => list.push({ id: d.id, ...(d.data() as Omit<AdminCard, "id">) }));
-      list.sort((a, b) => (b.dislikesCount ?? 0) - (a.dislikesCount ?? 0));
-      setCards(list);
-      setLoading(false);
-    });
-    return unsub;
+    return onSnapshot(
+      collection(db, "cards"),
+      (snap) => {
+        const stored = new Map(snap.docs.map((d) => [d.id, d.data() as Partial<AdminCard>]));
+        const list = ALL_CARDS.map((card): AdminCard => ({ ...card, ...stored.get(card.id) }));
+        list.sort((a, b) => (b.dislikesCount ?? 0) - (a.dislikesCount ?? 0));
+        setCards(list);
+        setLoading(false);
+      },
+      (e) => {
+        console.error(e);
+        setError("No se pudieron cargar las cartas.");
+        setLoading(false);
+      },
+    );
   }, []);
 
-  const toggleDisabled = async (card: AdminCard) => {
-    setSavingId(card.id);
+  const save = async (id: string, changes: Partial<AdminCard>): Promise<boolean> => {
+    setSavingId(id);
+    setError(null);
     try {
-      await updateDoc(doc(db, "cards", card.id), {
-        disabled: !card.disabled,
-        updatedAt: new Date().toISOString(),
-      });
+      const stamped = { ...changes, updatedAt: new Date().toISOString() };
+      await setDoc(doc(db, "cards", id), stamped, { merge: true });
+      return true;
     } catch (e) {
       console.error(e);
+      setError("No se pudo guardar. Probá de nuevo.");
+      return false;
     } finally {
       setSavingId(null);
     }
   };
+
+  const toggleDisabled = (card: AdminCard) => save(card.id, { disabled: !card.disabled });
 
   const startEdit = (card: AdminCard) => {
     setEditingId(card.id);
@@ -78,32 +146,27 @@ export function AdminReviewScreen() {
 
   const saveEdit = async () => {
     if (!draft) return;
-    setSavingId(draft.id);
-    try {
-      await updateDoc(doc(db, "cards", draft.id), {
-        question: draft.question,
-        options: draft.options,
-        updatedAt: new Date().toISOString(),
-      });
-      cancelEdit();
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setSavingId(null);
+    if (!isPlayable(draft)) {
+      setError("Faltan datos: revisá la pregunta, las 10 opciones y sus respuestas o etiquetas.");
+      return;
     }
+    if (await save(draft.id, { question: draft.question, options: draft.options })) cancelEdit();
   };
 
   return (
     <div className="min-h-screen px-4 py-8 max-w-2xl mx-auto">
       <h1 className="font-display text-2xl font-bold text-parchment mb-1">Revisión de cartas</h1>
       <p className="text-parchment-dim text-sm mb-6">
-        Ordenadas por 👎. Deshabilitá o editá las malas. {cards.length} cartas.
+        Ordenadas por 👎. Deshabilitá o editá las malas. {cards.length} cartas.{" "}
+        <button onClick={onSignOut} className="underline">
+          Cerrar sesión
+        </button>
       </p>
 
       {loading && <p className="text-parchment-dim text-sm">Cargando…</p>}
-      {!loading && cards.length === 0 && (
-        <p className="text-parchment-dim text-sm">
-          No hay cartas en Firestore. Corré el seed desde el panel dev (⚙) primero.
+      {error && (
+        <p role="alert" className="sticky top-2 z-10 mb-3 rounded-xl bg-wrong text-white text-sm p-3">
+          {error}
         </p>
       )}
 
@@ -185,7 +248,7 @@ export function AdminReviewScreen() {
                   <p className="text-parchment text-sm font-semibold mb-3">{view.question}</p>
                   <div className="flex gap-2">
                     <button
-                      onClick={() => toggleDisabled(card)}
+                      onClick={() => void toggleDisabled(card)}
                       disabled={savingId === card.id}
                       className="btn-quiet flex-1 text-sm"
                     >

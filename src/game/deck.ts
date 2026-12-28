@@ -1,6 +1,7 @@
 import { DATASETS, ALL_CARDS } from "../../data";
 import type { Card, DatasetKey } from "../../data";
 import { getOverlay } from "./card_store";
+import { isPlayable } from "./card_check";
 
 export type Rng = () => number;
 export type DeckChoice = DatasetKey | "all";
@@ -46,9 +47,11 @@ export function getCard(id: string | null): Card | null {
   if (!base) return null;
   const ov = getOverlay().get(id);
   if (!ov || (ov.question === undefined && ov.options === undefined)) return base;
-  return {
+  const edited = {
     ...base,
     ...(ov.question !== undefined ? { question: ov.question } : {}),
     ...(ov.options !== undefined ? { options: ov.options } : {}),
-  } as Card;
+  };
+  // Edits come from outside the app; a malformed one must not reach a game.
+  return isPlayable(edited) ? edited : base;
 }
