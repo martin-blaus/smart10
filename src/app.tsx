@@ -17,7 +17,7 @@ import { GameScreen } from "./screens/game";
 import { ResultsScreen } from "./screens/results";
 import { DailyResultScreen } from "./screens/daily_result";
 import { AdminReviewScreen } from "./screens/admin_review";
-import { useAuth } from "./hooks/useAuth";
+import { signedInUser, useAuth } from "./hooks/useAuth";
 import { canReturn, createRoom, joinRoom } from "./online/room";
 import {
   clearInvite,
@@ -164,16 +164,17 @@ function Game() {
     playerToken: string,
     roomCode?: string
   ) => {
-    if (authLoading) {
-      setOnlineError("Conectando con el servidor, probá de nuevo en un momento.");
-      return;
-    }
-    if (!uid) {
-      setOnlineError("No se pudo conectar con el servidor de juego online.");
-      return;
-    }
     setOnlineError(null);
     setJoiningState(true);
+    let uid: string;
+    try {
+      uid = (await signedInUser()).uid;
+    } catch (err) {
+      console.error(err);
+      setOnlineError("No se pudo conectar con el servidor de juego online.");
+      setJoiningState(false);
+      return;
+    }
     try {
       if (action === "create") {
         enterRoom(await createRoom(uid, playerName, playerToken));

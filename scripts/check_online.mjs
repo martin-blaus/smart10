@@ -97,6 +97,11 @@ async function phone() {
       net.sockets.clear();
     },
     restore: () => void (net.down = false),
+    slowSignIn: (ms) =>
+      context.route(/:9099.*signUp/, async (route) => {
+        await new Promise((r) => setTimeout(r, ms));
+        await route.continue();
+      }),
     button: (name) => self.page.getByRole("button", { name }),
     sees: (text) =>
       self.page
@@ -210,6 +215,17 @@ const scenarios = {
     assert.equal(new Set(order).size, 7);
     assert.deepEqual(new Set(order), new Set(Object.keys(players)));
     assert.equal(new Set(Object.values(players).map((p) => p.token)).size, 7);
+  },
+
+  async "joining waits for a slow connection"() {
+    const [ana, beto] = [await phone(), await phone()];
+    const code = await ana.create("Ana");
+    await beto.slowSignIn(3000);
+    await beto.join(code, "Beto");
+    await ana.button("Empezar partida").click(WAIT);
+    await ana.plant();
+    await beto.plant();
+    assert.equal(Object.keys((await room(code)).players).length, 2);
   },
 
   async "leaving is final: no ghosts, and the code still lets you back in"() {
