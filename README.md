@@ -77,7 +77,7 @@ Para agregar preguntas, sumá objetos al arreglo `cards`. Para authoring guiado
 
 ```bash
 npm run build
-npx -y firebase-tools@latest deploy --only hosting
+npx -y firebase-tools@latest deploy --only hosting,database
 ```
 
 
